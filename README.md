@@ -29,3 +29,4 @@ flutter run
 ```
 
 Full-device capture needs a physical iPhone.
+# Recora-With-Edit-And-Redaction
