@@ -1,21 +1,23 @@
-# SH Shield
+# Recora With Edit And Redaction
 
-On-device privacy tool for screen clips. Scan for sensitive text, blur what matters, and share a safer copy. Capture is optional.
+Professional iPhone screen recorder with Video Studio editing and optional on-device privacy tools. Record, edit, redact sensitive info, and share a safer copy.
 
 ## Features
 
-- Protect / Hide Info — OCR scan, Privacy Score, blur, safe export
-- Protect any video from Photos (not only in-app captures)
-- Tap scan findings to place blur and jump to that moment
-- Needs-review queue and privacy status badges
-- Optional screen capture via ReplayKit
-- No ads · No account · No cloud upload of videos
+- Record — ReplayKit full-device capture with real quality presets
+- Video Studio — trim, merge, annotate, guided zoom, social export presets
+- Redact — OCR scan, Privacy Score, cover regions, safe export
+- Protect videos from Photos (not only in-app captures)
+- No account · No cloud upload of videos
+- Built exclusively for iPhone / App Store
 
 ## Identifiers
 
-- Display name: **SH Shield**
-- Bundle ID: `com.azrecorder.screenrecording`
-- App Group: `group.com.azrecorder.screenrecorder.sharedPreferences`
+- Display name: **Recora With Edit And Redaction**
+- Bundle ID: `com.screenrecorder.protect`
+- App Group: `group.com.screenrecorder.protect.shared`
+- Privacy / Support: `https://sites.google.com/view/screen-recorder-with-redaction/home`
+- Support email: `impro19dev@gmail.com`
 
 See [docs/app_store_submission.md](docs/app_store_submission.md) for App Store copy and checklist.
 
