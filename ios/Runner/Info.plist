@@ -30,6 +30,8 @@
 	<string>Recora With Edit And Redaction saves protected exports and optional screen captures to your Photos library.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Recora With Edit And Redaction can include microphone audio when you capture a clip to protect.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Recora does not use your camera. This description is required because media libraries used for screen recording and clip processing reference camera APIs on iOS.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>ReplayKitBroadcastExtensionBundleId</key>
