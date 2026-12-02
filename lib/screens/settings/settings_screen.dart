@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../config/app_config.dart';
+import '../../services/recording_preference_service.dart';
 import '../../services/replaykit_service.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_design.dart';
 import '../../theme/context_extensions.dart';
 import '../../widgets/appearance_sheet.dart';
@@ -22,17 +22,31 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   final ReplayKitService _replayKit = ReplayKitService();
   bool _isSimulator = false;
+  int _countdownSeconds = 3;
+  bool _privacyPrompt = true;
 
   @override
   void initState() {
     super.initState();
     _loadSimulatorFlag();
+    _loadRecordingPrefs();
   }
 
   Future<void> _loadSimulatorFlag() async {
     if (!Platform.isIOS) return;
     final isSimulator = await _replayKit.isSimulator();
     if (mounted) setState(() => _isSimulator = isSimulator);
+  }
+
+  Future<void> _loadRecordingPrefs() async {
+    final countdown = await RecordingPreferenceService.loadCountdownSeconds();
+    final privacy =
+        await RecordingPreferenceService.loadPostRecordPrivacyPrompt();
+    if (!mounted) return;
+    setState(() {
+      _countdownSeconds = countdown;
+      _privacyPrompt = privacy;
+    });
   }
 
   Future<void> _openUrl(String url) async {
@@ -56,13 +70,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
         title: const Text('Privacy Policy'),
         content: const SingleChildScrollView(
           child: Text(
-            'SH Shield helps you hide sensitive information in screen clips before sharing. '
-            'Clips stay on your device unless you choose to share them.\n\n'
-            'Protect / Hide Info scans for emails and phone numbers on-device, lets you '
-            'add blur regions, and can export a redacted copy — no account required '
-            'and no video content is uploaded to our servers.\n\n'
-            'Photos access is used to show and protect clips in your library. '
-            'Microphone access is optional if you capture with audio.\n\n'
+            '${AppConfig.appDisplayName} is a professional screen recorder for iPhone with optional '
+            'editing and privacy tools. Recordings stay on your device unless you share them.\n\n'
+            'Privacy review can scan for emails and phone numbers on-device and help you '
+            'cover sensitive regions before sharing. No account is required and video '
+            'content is not uploaded to our servers.\n\n'
+            'Photos access is used to save and manage clips. Microphone access is optional '
+            'when you capture with audio.\n\n'
             'Read the full privacy policy on our website.',
           ),
         ),
@@ -83,26 +97,69 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  Future<void> _pickCountdown() async {
+    final selected = await showModalBottomSheet<int>(
+      context: context,
+      builder: (context) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                title: const Text('Off'),
+                trailing: _countdownSeconds == 0
+                    ? const Icon(Icons.check)
+                    : null,
+                onTap: () => Navigator.pop(context, 0),
+              ),
+              ListTile(
+                title: const Text('3 seconds'),
+                trailing: _countdownSeconds == 3
+                    ? const Icon(Icons.check)
+                    : null,
+                onTap: () => Navigator.pop(context, 3),
+              ),
+              ListTile(
+                title: const Text('5 seconds'),
+                trailing: _countdownSeconds == 5
+                    ? const Icon(Icons.check)
+                    : null,
+                onTap: () => Navigator.pop(context, 5),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+    if (selected == null) return;
+    await RecordingPreferenceService.saveCountdownSeconds(selected);
+    if (mounted) setState(() => _countdownSeconds = selected);
+  }
+
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final countdownLabel = switch (_countdownSeconds) {
+      0 => 'Off',
+      3 => '3 seconds',
+      5 => '5 seconds',
+      _ => '$_countdownSeconds seconds',
+    };
 
     return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: EdgeInsets.zero,
       children: [
-        VaultScreenHeader(
-          title: 'Menu',
-          subtitle: 'Preferences & support',
+        const VaultScreenHeader(
+          title: 'Settings',
+          subtitle: 'Preferences · privacy policy · support',
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
           child: Container(
             padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [AppColors.primaryOrange, AppColors.splashOrange],
-              ),
-              borderRadius: BorderRadius.circular(AppDesign.radiusLg),
+            decoration: AppDesign.accentBarCard(
+              background: palette.card,
+              accent: palette.accent,
             ),
             child: Row(
               children: [
@@ -110,10 +167,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   width: 52,
                   height: 52,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.15),
+                    color: palette.accent,
                     borderRadius: BorderRadius.circular(AppDesign.radiusSm),
                   ),
-                  child: const Icon(Icons.enhanced_encryption, color: Colors.white),
+                  child: const Icon(Icons.videocam_rounded, color: Colors.white),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -122,16 +179,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     children: [
                       Text(
                         AppConfig.appDisplayName,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: palette.textPrimary,
                           fontWeight: FontWeight.w800,
                           fontSize: 16,
                         ),
                       ),
+                      const SizedBox(height: 2),
                       Text(
-                        'v${AppConfig.appVersion} · On-device only',
+                        'v${AppConfig.appVersion} · Pro recorder · iPhone',
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.8),
+                          color: palette.textSecondary,
                           fontSize: 13,
                         ),
                       ),
@@ -143,6 +201,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ),
         _MenuTile(
+          icon: Icons.timer_outlined,
+          title: 'Recording countdown',
+          subtitle: countdownLabel,
+          onTap: _pickCountdown,
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+          child: Material(
+            color: palette.card,
+            borderRadius: BorderRadius.circular(AppDesign.radiusMd),
+            child: SwitchListTile.adaptive(
+              value: _privacyPrompt,
+              activeThumbColor: palette.accent,
+              title: Text(
+                'Post-recording privacy prompt',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: palette.textPrimary,
+                ),
+              ),
+              subtitle: Text(
+                'Optional review after save — never blocks your clips',
+                style: TextStyle(color: palette.textSecondary),
+              ),
+              onChanged: (value) async {
+                setState(() => _privacyPrompt = value);
+                await RecordingPreferenceService.savePostRecordPrivacyPrompt(
+                  value,
+                );
+              },
+            ),
+          ),
+        ),
+        _MenuTile(
           icon: Icons.dark_mode_outlined,
           title: 'Appearance',
           subtitle: 'Light or dark theme',
@@ -150,8 +242,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         _MenuTile(
           icon: Icons.help_outline_rounded,
-          title: 'Capture guide',
-          onTap: () => showRecordingHelpDialog(context, isSimulator: _isSimulator),
+          title: 'Recording guide',
+          onTap: () =>
+              showRecordingHelpDialog(context, isSimulator: _isSimulator),
         ),
         _MenuTile(
           icon: Icons.privacy_tip_outlined,
@@ -161,11 +254,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
         if (AppConfig.showRateApp)
           _MenuTile(
             icon: Icons.star_outline_rounded,
-            title: 'Rate the app',
+            title: 'Rate on the App Store',
             onTap: () => _openUrl(AppConfig.appStoreReviewUrl!),
           ),
         _MenuTile(
-          icon: Icons.support_agent_outlined,
+          icon: Icons.mail_outline_rounded,
           title: 'Contact support',
           subtitle: AppConfig.supportEmail,
           onTap: () => _openUrl(AppConfig.supportEmailUrl),
@@ -175,11 +268,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
           title: 'Help center',
           onTap: () => _openUrl(AppConfig.supportUrl),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
           child: Text(
-            'Hide sensitive info on-device. Capture is optional.',
+            'Professional Screen Recorder with Smart Video Editing and Privacy Protection. Built for iPhone.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 13, color: palette.textSecondary),
           ),
@@ -224,7 +317,10 @@ class _MenuTile extends StatelessWidget {
           ),
           title: Text(
             title,
-            style: TextStyle(fontWeight: FontWeight.w700, color: palette.textPrimary),
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              color: palette.textPrimary,
+            ),
           ),
           subtitle: subtitle != null
               ? Text(subtitle!, style: TextStyle(color: palette.textSecondary))

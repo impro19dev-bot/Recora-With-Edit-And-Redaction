@@ -12,14 +12,14 @@ class BroadcastSetupViewController: UIViewController {
     view.backgroundColor = UIColor(red: 0.973, green: 0.976, blue: 0.980, alpha: 1.0)
 
     let titleLabel = UILabel()
-    titleLabel.text = "SH Shield"
+    titleLabel.text = "Recora With Edit And Redaction"
     titleLabel.font = .systemFont(ofSize: 24, weight: .bold)
     titleLabel.textAlignment = .center
     titleLabel.textColor = UIColor(red: 0.102, green: 0.102, blue: 0.102, alpha: 1.0)
 
     let messageLabel = UILabel()
     messageLabel.text =
-      "Tap Start Broadcast to begin full-screen recording with SH Shield."
+      "Tap Start Broadcast to create a clip, then review it before sharing."
     messageLabel.font = .systemFont(ofSize: 16, weight: .regular)
     messageLabel.textAlignment = .center
     messageLabel.numberOfLines = 0
@@ -28,7 +28,7 @@ class BroadcastSetupViewController: UIViewController {
     let startButton = UIButton(type: .system)
     startButton.setTitle("Start Broadcast", for: .normal)
     startButton.titleLabel?.font = .systemFont(ofSize: 17, weight: .semibold)
-    startButton.backgroundColor = UIColor(red: 1.0, green: 0.420, blue: 0.208, alpha: 1.0)
+    startButton.backgroundColor = UIColor(red: 0.435, green: 0.122, blue: 0.745, alpha: 1.0)
     startButton.setTitleColor(.white, for: .normal)
     startButton.layer.cornerRadius = 14
     startButton.contentEdgeInsets = UIEdgeInsets(top: 14, left: 24, bottom: 14, right: 24)
@@ -71,14 +71,14 @@ class BroadcastSetupViewController: UIViewController {
   private func userDidFinishSetup() {
     let broadcastURL = URL(string: "https://shrec.local/broadcast")!
     let setupInfo: [String: NSCoding & NSObjectProtocol] = [
-      "broadcastName": "SH Shield" as NSString,
+      "broadcastName": "Recora With Edit And Redaction" as NSString,
     ]
     extensionContext?.completeRequest(withBroadcast: broadcastURL, setupInfo: setupInfo)
   }
 
   private func userDidCancelSetup() {
     let error = NSError(
-      domain: "com.azrecorder.screenrecording",
+      domain: "com.screenrecorder.protect",
       code: -1,
       userInfo: [NSLocalizedDescriptionKey: "Broadcast setup cancelled."]
     )

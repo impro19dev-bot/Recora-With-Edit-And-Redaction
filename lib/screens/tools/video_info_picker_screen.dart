@@ -149,7 +149,7 @@ class _EmptyPickerView extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Record from the Record tab, then return here to inspect a video.',
+              'Create a clip from the New tab, then return here to inspect it.',
               textAlign: TextAlign.center,
               style: TextStyle(color: palette.textSecondary, height: 1.4),
             ),
@@ -222,7 +222,7 @@ class _PickerTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      video.title ?? 'Screen Recording',
+                      video.title ?? 'Clip',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

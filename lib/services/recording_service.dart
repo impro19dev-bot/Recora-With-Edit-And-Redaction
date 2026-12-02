@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
+import '../models/recording_preset.dart';
 import 'photos_permission_service.dart';
 import 'replaykit_service.dart';
 
@@ -30,7 +31,9 @@ class RecordingService {
   }
 
   /// Opens Apple's broadcast picker for full-device capture.
-  Future<RecordingResult> startFullDeviceRecording() async {
+  Future<RecordingResult> startFullDeviceRecording({
+    RecordingPreset preset = RecordingPreset.standard,
+  }) async {
     if (!Platform.isIOS) {
       return const RecordingResult(
         success: false,
@@ -63,6 +66,10 @@ class RecordingService {
         );
       }
 
+      await _replayKitService.setBroadcastQualityPreset(
+        preset,
+        preferHEVC: preset.preferHEVC,
+      );
       await _replayKitService.setBroadcastStatus('requested');
       await _replayKitService.showBroadcastPicker();
       return const RecordingResult(success: true);

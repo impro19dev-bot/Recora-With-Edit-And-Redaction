@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../config/app_config.dart';
 import '../controllers/theme_controller.dart';
 import '../services/theme_preference_service.dart';
 import '../theme/app_colors.dart';
@@ -66,7 +67,7 @@ class _AppearanceSheet extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Choose how SH Shield looks on your device',
+                            'Choose how ${AppConfig.appDisplayName} looks on your device',
                             style: TextStyle(
                               fontSize: 14,
                               color: palette.textSecondary,

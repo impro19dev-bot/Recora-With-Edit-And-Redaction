@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
 import '../theme/app_design.dart';
 import '../theme/context_extensions.dart';
 
-enum AppTab { home, library, protect, capture, menu }
+enum AppTab { record, studio, clips, settings }
 
+/// Four-tab premium navigation — Record is primary.
 class VaultBottomNav extends StatelessWidget {
   const VaultBottomNav({
     super.key,
@@ -21,55 +21,52 @@ class VaultBottomNav extends StatelessWidget {
     final palette = context.palette;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, bottomInset > 0 ? 4 : 12),
-      child: Container(
-        height: AppDesign.bottomNavHeight,
-        decoration: BoxDecoration(
-          color: palette.bottomNavBackground,
-          borderRadius: BorderRadius.circular(AppDesign.radiusXl),
-          border: Border.all(color: palette.divider),
-          boxShadow: [
-            BoxShadow(
-              color: palette.cardShadow,
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-            ),
-          ],
+    return Container(
+      decoration: BoxDecoration(
+        color: palette.bottomNavBackground,
+        border: Border(
+          top: BorderSide(color: palette.divider),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.35),
+            blurRadius: 20,
+            offset: const Offset(0, -6),
+          ),
+        ],
+      ),
+      padding: EdgeInsets.only(bottom: bottomInset > 0 ? bottomInset : 8, top: 8),
+      child: SizedBox(
+        height: AppDesign.bottomNavHeight - 10,
         child: Row(
           children: [
             _Slot(
-              icon: Icons.home_outlined,
-              label: 'Home',
-              active: currentTab == AppTab.home,
-              onTap: () => onTabSelected(AppTab.home),
+              icon: Icons.fiber_manual_record_outlined,
+              activeIcon: Icons.fiber_manual_record,
+              label: 'Record',
+              active: currentTab == AppTab.record,
+              onTap: () => onTabSelected(AppTab.record),
             ),
             _Slot(
-              icon: Icons.folder_outlined,
-              label: 'Library',
-              active: currentTab == AppTab.library,
-              onTap: () => onTabSelected(AppTab.library),
-            ),
-            Expanded(
-              child: Center(
-                child: _ProtectFab(
-                  active: currentTab == AppTab.protect,
-                  onTap: () => onTabSelected(AppTab.protect),
-                ),
-              ),
+              icon: Icons.auto_fix_high_outlined,
+              activeIcon: Icons.auto_fix_high,
+              label: 'Studio',
+              active: currentTab == AppTab.studio,
+              onTap: () => onTabSelected(AppTab.studio),
             ),
             _Slot(
-              icon: Icons.videocam_outlined,
-              label: 'Capture',
-              active: currentTab == AppTab.capture,
-              onTap: () => onTabSelected(AppTab.capture),
+              icon: Icons.collections_bookmark_outlined,
+              activeIcon: Icons.collections_bookmark_rounded,
+              label: 'Clips',
+              active: currentTab == AppTab.clips,
+              onTap: () => onTabSelected(AppTab.clips),
             ),
             _Slot(
-              icon: Icons.tune_rounded,
-              label: 'Menu',
-              active: currentTab == AppTab.menu,
-              onTap: () => onTabSelected(AppTab.menu),
+              icon: Icons.settings_outlined,
+              activeIcon: Icons.settings_rounded,
+              label: 'Settings',
+              active: currentTab == AppTab.settings,
+              onTap: () => onTabSelected(AppTab.settings),
             ),
           ],
         ),
@@ -81,12 +78,14 @@ class VaultBottomNav extends StatelessWidget {
 class _Slot extends StatelessWidget {
   const _Slot({
     required this.icon,
+    required this.activeIcon,
     required this.label,
     required this.active,
     required this.onTap,
   });
 
   final IconData icon;
+  final IconData activeIcon;
   final String label;
   final bool active;
   final VoidCallback onTap;
@@ -94,57 +93,39 @@ class _Slot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final color = active ? palette.accent : palette.textSecondary;
 
     return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppDesign.radiusLg),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 22, color: color),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                color: color,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: Material(
+          color: active ? palette.accent : Colors.transparent,
+          borderRadius: BorderRadius.circular(AppDesign.radiusXl),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(AppDesign.radiusXl),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    active ? activeIcon : icon,
+                    size: 22,
+                    color: active ? Colors.white : palette.textSecondary,
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+                      color: active ? Colors.white : palette.textSecondary,
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ProtectFab extends StatelessWidget {
-  const _ProtectFab({required this.active, required this.onTap});
-
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Transform.translate(
-      offset: const Offset(0, -14),
-      child: Material(
-        color: active ? AppColors.splashOrange : AppColors.primaryOrange,
-        elevation: active ? 2 : 8,
-        shadowColor: AppColors.primaryOrange.withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(AppDesign.radiusMd),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppDesign.radiusMd),
-          child: SizedBox(
-            width: AppDesign.fabSize,
-            height: AppDesign.fabSize,
-            child: Icon(
-              active ? Icons.shield : Icons.visibility_off_outlined,
-              color: Colors.white,
-              size: 26,
             ),
           ),
         ),

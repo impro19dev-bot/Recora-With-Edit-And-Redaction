@@ -16,7 +16,8 @@ abstract final class AppTheme {
       seedColor: AppColors.primaryOrange,
       brightness: brightness,
       primary: palette.accent,
-      secondary: AppColors.primaryOrangeLight,
+      secondary: AppColors.deepOrange,
+      tertiary: AppColors.softOrange,
       surface: palette.card,
     );
 
@@ -34,7 +35,7 @@ abstract final class AppTheme {
         centerTitle: false,
         titleTextStyle: TextStyle(
           fontSize: 18,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w800,
           color: palette.textPrimary,
         ),
         systemOverlayStyle: isDark
@@ -70,17 +71,29 @@ abstract final class AppTheme {
           backgroundColor: palette.accent,
           foregroundColor: Colors.white,
           elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppDesign.radiusSm),
           ),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+          textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: palette.accent,
           foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppDesign.radiusSm),
+          ),
+          textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: palette.accent,
+          side: BorderSide(color: palette.accent.withValues(alpha: 0.45)),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppDesign.radiusSm),
           ),
@@ -97,7 +110,7 @@ abstract final class AppTheme {
         ),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: isDark ? palette.elevated : AppColors.textPrimary,
+        backgroundColor: isDark ? palette.elevated : AppColors.deepOrange,
         contentTextStyle: const TextStyle(color: Colors.white),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
@@ -105,12 +118,24 @@ abstract final class AppTheme {
         ),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: palette.accent),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: palette.bottomNavBackground,
+        indicatorColor: palette.accent,
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontSize: 11,
+            fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+            color: selected ? palette.accent : palette.textSecondary,
+          );
+        }),
+      ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: AppColors.primaryOrange,
         foregroundColor: Colors.white,
-        elevation: 6,
+        elevation: 4,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppDesign.radiusMd),
+          borderRadius: BorderRadius.circular(AppDesign.radiusSm),
         ),
       ),
     );

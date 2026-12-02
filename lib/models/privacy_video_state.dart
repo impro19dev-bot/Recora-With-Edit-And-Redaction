@@ -13,6 +13,7 @@ class PrivacyVideoState {
     this.lastScanScore,
     this.lastScanFindings = const [],
     this.hasSafeExport = false,
+    this.lastSafeExportPath,
   });
 
   final String assetId;
@@ -21,6 +22,7 @@ class PrivacyVideoState {
   final int? lastScanScore;
   final List<PrivacyFinding> lastScanFindings;
   final bool hasSafeExport;
+  final String? lastSafeExportPath;
 
   factory PrivacyVideoState.unreviewed(String assetId) {
     return PrivacyVideoState(assetId: assetId, status: PrivacyClipStatus.unreviewed);
@@ -33,7 +35,7 @@ class PrivacyVideoState {
   String get statusLabel => switch (status) {
         PrivacyClipStatus.unreviewed => 'Needs review',
         PrivacyClipStatus.scanned => 'Scanned',
-        PrivacyClipStatus.protected => 'Info hidden',
+        PrivacyClipStatus.protected => 'Info covered',
         PrivacyClipStatus.safeToShare => 'Safe to share',
       };
 
@@ -43,6 +45,8 @@ class PrivacyVideoState {
     int? lastScanScore,
     List<PrivacyFinding>? lastScanFindings,
     bool? hasSafeExport,
+    String? lastSafeExportPath,
+    bool clearSafeExportPath = false,
   }) {
     return PrivacyVideoState(
       assetId: assetId,
@@ -51,6 +55,9 @@ class PrivacyVideoState {
       lastScanScore: lastScanScore ?? this.lastScanScore,
       lastScanFindings: lastScanFindings ?? this.lastScanFindings,
       hasSafeExport: hasSafeExport ?? this.hasSafeExport,
+      lastSafeExportPath: clearSafeExportPath
+          ? null
+          : (lastSafeExportPath ?? this.lastSafeExportPath),
     );
   }
 
@@ -62,6 +69,8 @@ class PrivacyVideoState {
         'lastScanFindings':
             lastScanFindings.map((f) => f.toJson()).toList(),
         'hasSafeExport': hasSafeExport,
+        if (lastSafeExportPath != null)
+          'lastSafeExportPath': lastSafeExportPath,
       };
 
   factory PrivacyVideoState.fromJson(Map<String, dynamic> json) {
@@ -76,6 +85,7 @@ class PrivacyVideoState {
           .map((e) => PrivacyFinding.fromJson(e as Map<String, dynamic>))
           .toList(),
       hasSafeExport: json['hasSafeExport'] as bool? ?? false,
+      lastSafeExportPath: json['lastSafeExportPath'] as String?,
     );
   }
 

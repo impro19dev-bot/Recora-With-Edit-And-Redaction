@@ -1,19 +1,26 @@
-# BroadcastUploadExtension setup (SH Shield)
+# BroadcastUploadExtension setup (Recora With Edit And Redaction)
 
-## Apple Developer portal
+## Apple Developer identifiers (existing — do not invent new ones)
 
-1. Create App ID: `com.azrecorder.screenrecording` (main app).
-2. Create App ID: `com.azrecorder.screenrecording.BroadcastPlugun`.
-3. Create App ID: `com.azrecorder.screenrecording.BroadcastUploadExSetupUI`.
-4. Create App Group: `group.com.azrecorder.screenrecorder.sharedPreferences`.
-5. Enable **App Groups** on all three App IDs and add the group above.
-6. Select your **Team** in Xcode for Runner + both extension targets.
+| Target | Bundle ID |
+|--------|-----------|
+| App (Runner) | `com.screenrecorder.protect` |
+| Broadcast Upload | `com.screenrecorder.protect.BroadcastExtension` |
+| Setup UI | `com.screenrecorder.protect.BroadcastUploadExtensionSetupUI` |
+| App Group | `group.com.screenrecorder.protect.shared` |
 
-## Project defaults
+> Note: All targets share the App Group `group.com.screenrecorder.protect.shared`
+> (Debug and Release). Enable this App Group on each App ID in Apple Developer /
+> provisioning before archiving.
 
-- Main bundle ID: `com.azrecorder.screenrecording`
-- Extension bundle ID: `com.azrecorder.screenrecording.BroadcastPlugun`
+## App Groups on each App ID
+
+Each of the three App IDs must include App Groups with
+`group.com.screenrecorder.protect.shared` checked (already present in
+current Team Provisioning Profiles).
+
+## Notes
+
+- Local Xcode target/folder names (`BroadcastUploadExtension`, etc.) are unchanged; only Bundle IDs / App Group strings must match Apple Developer.
 - Flutter ↔ native channel: `azrecorder/replaykit`
-- ReplayKit picker bundle key: `ReplayKitBroadcastExtensionBundleId` in `Runner/Info.plist`
-
-> Note: Apple requires extension bundle IDs to be prefixed with the parent app ID.
+- ReplayKit picker key: `ReplayKitBroadcastExtensionBundleId` in `Runner/Info.plist`

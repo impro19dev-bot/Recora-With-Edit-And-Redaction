@@ -26,7 +26,7 @@ class VideoInfoService {
 
     return VideoInfoDetails(
       asset: video,
-      title: video.title ?? 'Screen Recording',
+      title: video.title ?? 'Clip',
       durationSeconds: video.duration,
       createdAt: video.createDateTime,
       fileSizeBytes: fileSizeBytes,

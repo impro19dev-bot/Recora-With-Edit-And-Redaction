@@ -47,9 +47,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final page = onboardingPages[_currentPage];
     final isLastPage = _currentPage == onboardingPages.length - 1;
-
     final palette = context.palette;
 
     return Scaffold(
@@ -58,22 +56,34 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+              padding: const EdgeInsets.fromLTRB(20, 12, 12, 0),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    '${_currentPage + 1}/${onboardingPages.length}',
-                    style: TextStyle(
-                      color: palette.textSecondary,
-                      fontWeight: FontWeight.w600,
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: palette.accent,
+                      borderRadius: BorderRadius.circular(AppDesign.radiusXl),
+                    ),
+                    child: Text(
+                      '${_currentPage + 1} / ${onboardingPages.length}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
+                  const Spacer(),
                   TextButton(
                     onPressed: _finish,
                     child: Text(
                       'Skip',
-                      style: TextStyle(color: palette.textSecondary),
+                      style: TextStyle(
+                        color: palette.textSecondary,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],
@@ -86,52 +96,81 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 onPageChanged: (index) => setState(() => _currentPage = index),
                 itemBuilder: (context, index) {
                   final data = onboardingPages[index];
-                  return Padding(
-                    padding: const EdgeInsets.fromLTRB(28, 24, 28, 0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 64,
-                          height: 64,
-                          decoration: BoxDecoration(
-                            borderRadius:
-                                BorderRadius.circular(AppDesign.radiusSm),
-                            gradient: LinearGradient(colors: data.colors),
+                  final shortHeight =
+                      MediaQuery.sizeOf(context).height < 740;
+                  return LayoutBuilder(
+                    builder: (context, constraints) {
+                      return SingleChildScrollView(
+                        padding: EdgeInsets.fromLTRB(
+                          24,
+                          shortHeight ? 16 : 28,
+                          24,
+                          12,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight - 12,
                           ),
-                          child: Icon(data.icon, color: Colors.white, size: 32),
-                        ),
-                        const SizedBox(height: 28),
-                        Text(
-                          data.title,
-                          style: AppDesign.displayTitle(palette.textPrimary),
-                        ),
-                        const SizedBox(height: 14),
-                        Text(
-                          data.description,
-                          style: AppDesign.subtitle(palette.textSecondary),
-                        ),
-                        const SizedBox(height: 28),
-                        ...data.features.map(
-                          (feature) => FeatureCheckItem(
-                            label: feature,
-                            accentColor: data.accentColor,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Container(
+                                height: shortHeight ? 120 : 160,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(
+                                    AppDesign.radiusLg,
+                                  ),
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: data.colors,
+                                  ),
+                                ),
+                                child: Icon(
+                                  data.icon,
+                                  color: Colors.white,
+                                  size: shortHeight ? 44 : 56,
+                                ),
+                              ),
+                              SizedBox(height: shortHeight ? 18 : 28),
+                              Text(
+                                data.title,
+                                style: AppDesign.displayTitle(
+                                  palette.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                data.description,
+                                style: AppDesign.subtitle(
+                                  palette.textSecondary,
+                                ),
+                              ),
+                              SizedBox(height: shortHeight ? 16 : 24),
+                              ...data.features.map(
+                                (feature) => FeatureCheckItem(
+                                  label: feature,
+                                  accentColor: data.accentColor,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
+                      );
+                    },
                   );
                 },
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
               child: Row(
                 children: [
                   for (var i = 0; i < onboardingPages.length; i++)
                     Expanded(
-                      child: Container(
-                        height: 4,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 250),
+                        height: 5,
                         margin: EdgeInsets.only(
                           right: i < onboardingPages.length - 1 ? 6 : 0,
                         ),
@@ -153,14 +192,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: FilledButton(
                   onPressed: _next,
                   style: FilledButton.styleFrom(
-                    backgroundColor: page.accentColor,
+                    backgroundColor: AppColors.deepOrange,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppDesign.radiusSm),
                     ),
                   ),
                   child: Text(
-                    isLastPage ? 'Get started' : 'Continue',
+                    isLastPage ? 'Start on iPhone' : 'Continue',
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,

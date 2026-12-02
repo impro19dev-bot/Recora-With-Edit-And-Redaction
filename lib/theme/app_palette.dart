@@ -21,6 +21,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.cardShadow,
     required this.simulatorBannerBg,
     required this.bottomNavBackground,
+    required this.headerGradientStart,
+    required this.headerGradientEnd,
   });
 
   final Color background;
@@ -39,7 +41,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color cardShadow;
   final Color simulatorBannerBg;
   final Color bottomNavBackground;
+  final Color headerGradientStart;
+  final Color headerGradientEnd;
 
+  /// Optional light appearance — still studio-aligned.
   static const light = AppPalette(
     background: AppColors.vaultBg,
     card: AppColors.vaultSurface,
@@ -50,15 +55,18 @@ class AppPalette extends ThemeExtension<AppPalette> {
     accent: AppColors.primaryOrange,
     accentSoft: AppColors.peachLight,
     peachLight: AppColors.peachLight,
-    orangeTint: AppColors.orangeTint,
-    indicatorInactive: AppColors.indicatorInactive,
+    orangeTint: Color(0xFFF3EDFC),
+    indicatorInactive: Color(0xFFD0D3DC),
     logoBackground: Colors.white,
-    divider: Color(0x1F8E8E93),
-    cardShadow: Color(0x0A000000),
-    simulatorBannerBg: Color(0xFFFFF3E0),
-    bottomNavBackground: Colors.white,
+    divider: Color(0x22000000),
+    cardShadow: Color(0x14000000),
+    simulatorBannerBg: Color(0xFFEDE6FA),
+    bottomNavBackground: Color(0xFFFFFFFF),
+    headerGradientStart: AppColors.primaryOrange,
+    headerGradientEnd: AppColors.deepOrange,
   );
 
+  /// Primary product look — premium dark studio.
   static const dark = AppPalette(
     background: AppColors.vaultBgDark,
     card: AppColors.vaultSurfaceDark,
@@ -66,16 +74,18 @@ class AppPalette extends ThemeExtension<AppPalette> {
     textPrimary: AppColors.textPrimaryDark,
     textSecondary: AppColors.textSecondaryDark,
     textMuted: AppColors.textSecondaryDark,
-    accent: AppColors.primaryOrangeLight,
-    accentSoft: Color(0xFF3A2A24),
-    peachLight: Color(0xFF3A2A24),
-    orangeTint: Color(0xFF2C221D),
-    indicatorInactive: Color(0xFF48484A),
-    logoBackground: Color(0xFF2C2C2E),
-    divider: Color(0xFF38383A),
+    accent: AppColors.primaryOrange,
+    accentSoft: Color(0xFF2A1A3D),
+    peachLight: Color(0xFF2A1A3D),
+    orangeTint: AppColors.orangeTint,
+    indicatorInactive: AppColors.indicatorInactive,
+    logoBackground: AppColors.vaultElevatedDark,
+    divider: Color(0x22FFFFFF),
     cardShadow: Color(0x66000000),
-    simulatorBannerBg: Color(0xFF3D3020),
-    bottomNavBackground: Color(0xFF1C1C1E),
+    simulatorBannerBg: Color(0xFF1A0F2E),
+    bottomNavBackground: Color(0xFF14161A),
+    headerGradientStart: Color(0xFF1C1E23),
+    headerGradientEnd: Color(0xFF16181D),
   );
 
   @override
@@ -96,6 +106,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? cardShadow,
     Color? simulatorBannerBg,
     Color? bottomNavBackground,
+    Color? headerGradientStart,
+    Color? headerGradientEnd,
   }) {
     return AppPalette(
       background: background ?? this.background,
@@ -114,6 +126,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
       cardShadow: cardShadow ?? this.cardShadow,
       simulatorBannerBg: simulatorBannerBg ?? this.simulatorBannerBg,
       bottomNavBackground: bottomNavBackground ?? this.bottomNavBackground,
+      headerGradientStart: headerGradientStart ?? this.headerGradientStart,
+      headerGradientEnd: headerGradientEnd ?? this.headerGradientEnd,
     );
   }
 
@@ -131,12 +145,19 @@ class AppPalette extends ThemeExtension<AppPalette> {
       accentSoft: Color.lerp(accentSoft, other.accentSoft, t)!,
       peachLight: Color.lerp(peachLight, other.peachLight, t)!,
       orangeTint: Color.lerp(orangeTint, other.orangeTint, t)!,
-      indicatorInactive: Color.lerp(indicatorInactive, other.indicatorInactive, t)!,
+      indicatorInactive:
+          Color.lerp(indicatorInactive, other.indicatorInactive, t)!,
       logoBackground: Color.lerp(logoBackground, other.logoBackground, t)!,
       divider: Color.lerp(divider, other.divider, t)!,
       cardShadow: Color.lerp(cardShadow, other.cardShadow, t)!,
-      simulatorBannerBg: Color.lerp(simulatorBannerBg, other.simulatorBannerBg, t)!,
-      bottomNavBackground: Color.lerp(bottomNavBackground, other.bottomNavBackground, t)!,
+      simulatorBannerBg:
+          Color.lerp(simulatorBannerBg, other.simulatorBannerBg, t)!,
+      bottomNavBackground:
+          Color.lerp(bottomNavBackground, other.bottomNavBackground, t)!,
+      headerGradientStart:
+          Color.lerp(headerGradientStart, other.headerGradientStart, t)!,
+      headerGradientEnd:
+          Color.lerp(headerGradientEnd, other.headerGradientEnd, t)!,
     );
   }
 }

@@ -4,38 +4,53 @@ import '../../widgets/vault_bottom_nav.dart';
 import '../privacy/privacy_screen.dart';
 import '../record/record_screen.dart';
 import '../settings/settings_screen.dart';
+import '../studio/studio_hub_screen.dart';
 import '../videos/videos_screen.dart';
-import 'home_screen.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
 
   @override
-  State<MainShell> createState() => _MainShellState();
+  State<MainShell> createState() => MainShellState();
 }
 
-class _MainShellState extends State<MainShell> {
-  AppTab _currentTab = AppTab.home;
+class MainShellState extends State<MainShell> {
+  /// Recording-first: open on Record tab.
+  AppTab _currentTab = AppTab.record;
   final GlobalKey<VideosScreenState> _videosKey = GlobalKey<VideosScreenState>();
-  final GlobalKey<HomeScreenState> _homeKey = GlobalKey<HomeScreenState>();
-  final GlobalKey<PrivacyScreenState> _protectKey =
-      GlobalKey<PrivacyScreenState>();
+  final GlobalKey<StudioHubScreenState> _studioKey =
+      GlobalKey<StudioHubScreenState>();
 
-  void _refreshVideos() {
+  AppTab get currentTab => _currentTab;
+
+  void selectTab(AppTab tab, {bool requestPhotosPermission = true}) =>
+      _selectTab(tab, requestPhotosPermission: requestPhotosPermission);
+
+  void _refreshAfterRecording() {
     _videosKey.currentState?.reloadVideos();
-    _homeKey.currentState?.reload();
-    _protectKey.currentState?.reload();
+    _studioKey.currentState?.reload();
   }
 
-  void _selectTab(AppTab tab) {
+  void _selectTab(
+    AppTab tab, {
+    bool requestPhotosPermission = true,
+  }) {
     if (tab == _currentTab) return;
     setState(() => _currentTab = tab);
-    if (tab == AppTab.library) {
-      _videosKey.currentState?.reloadVideos(requestPermission: true);
+    if (tab == AppTab.clips) {
+      _videosKey.currentState?.reloadVideos(
+        requestPermission: requestPhotosPermission,
+      );
     }
-    if (tab == AppTab.protect) {
-      _protectKey.currentState?.reload();
+    if (tab == AppTab.studio) {
+      _studioKey.currentState?.reload();
     }
+  }
+
+  Future<void> _openPrivacy() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const PrivacyScreen()),
+    );
   }
 
   @override
@@ -44,18 +59,18 @@ class _MainShellState extends State<MainShell> {
       body: IndexedStack(
         index: _currentTab.index,
         children: [
-          HomeScreen(
-            key: _homeKey,
-            onGoToCapture: () => _selectTab(AppTab.capture),
-            onGoToLibrary: () => _selectTab(AppTab.library),
-            onGoToProtect: () => _selectTab(AppTab.protect),
+          RecordScreen(
+            onRecordingSaved: _refreshAfterRecording,
+            onOpenLibrary: () => _selectTab(AppTab.clips),
+            onOpenPrivacy: _openPrivacy,
+            onOpenStudio: () => _selectTab(AppTab.studio),
+            isTabActive: _currentTab == AppTab.record,
+          ),
+          StudioHubScreen(
+            key: _studioKey,
+            onOpenClips: () => _selectTab(AppTab.clips),
           ),
           VideosScreen(key: _videosKey),
-          PrivacyScreen(key: _protectKey),
-          RecordScreen(
-            onRecordingSaved: _refreshVideos,
-            isTabActive: _currentTab == AppTab.capture,
-          ),
           const SettingsScreen(),
         ],
       ),

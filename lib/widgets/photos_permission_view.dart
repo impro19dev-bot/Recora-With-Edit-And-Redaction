@@ -9,7 +9,7 @@ class PhotosPermissionView extends StatelessWidget {
     super.key,
     this.title = 'Photos access required',
     this.message =
-        'Allow Photos access to view and inspect your screen recordings.',
+        'Allow Photos access to view and inspect your clips.',
   });
 
   final String title;

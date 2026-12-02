@@ -14,6 +14,7 @@ class BlurRegionOverlay extends StatelessWidget {
     required this.onRegionTap,
     required this.onRegionDrag,
     required this.onBackgroundTap,
+    this.currentTimeFraction = 0,
   });
 
   final List<BlurRegion> regions;
@@ -21,6 +22,7 @@ class BlurRegionOverlay extends StatelessWidget {
   final ValueChanged<String> onRegionTap;
   final void Function(String id, Offset deltaNormalized) onRegionDrag;
   final ValueChanged<Offset> onBackgroundTap;
+  final double currentTimeFraction;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +51,7 @@ class BlurRegionOverlay extends StatelessWidget {
                   width: w,
                   height: h,
                   selected: region.id == selectedId,
+                  activeNow: region.isActiveAt(currentTimeFraction),
                   onDrag: (delta) => onRegionDrag(region.id, delta),
                   onTap: () => onRegionTap(region.id),
                 ),
@@ -78,6 +81,7 @@ class _BlurRegionBox extends StatelessWidget {
     required this.width,
     required this.height,
     required this.selected,
+    required this.activeNow,
     required this.onDrag,
     required this.onTap,
   });
@@ -86,52 +90,57 @@ class _BlurRegionBox extends StatelessWidget {
   final double width;
   final double height;
   final bool selected;
+  final bool activeNow;
   final ValueChanged<Offset> onDrag;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final opacity = activeNow ? 1.0 : 0.35;
     return Positioned(
       left: region.left * width,
       top: region.top * height,
       width: region.width * width,
       height: region.height * height,
-      child: GestureDetector(
-        onTap: onTap,
-        onPanUpdate: (details) {
-          onDrag(
-            Offset(
-              details.delta.dx / width,
-              details.delta.dy / height,
-            ),
-          );
-        },
-        child: ClipRect(
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: selected
-                      ? AppColors.privacyTeal
-                      : Colors.white.withValues(alpha: 0.7),
-                  width: selected ? 2.5 : 1.5,
+      child: Opacity(
+        opacity: opacity,
+        child: GestureDetector(
+          onTap: onTap,
+          onPanUpdate: (details) {
+            onDrag(
+              Offset(details.delta.dx / width, details.delta.dy / height),
+            );
+          },
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.18),
+                  border: Border.all(
+                    color: selected
+                        ? AppColors.primaryOrange
+                        : (region.isTimed
+                            ? AppColors.primaryOrangeLight
+                            : Colors.white70),
+                    width: selected ? 2.5 : 1.2,
+                  ),
                 ),
-                color: Colors.black.withValues(alpha: 0.08),
-              ),
-              child: selected
-                  ? const Align(
-                      alignment: Alignment.topRight,
-                      child: Padding(
-                        padding: EdgeInsets.all(4),
-                        child: Icon(
-                          Icons.blur_on,
-                          size: 16,
-                          color: Colors.white,
+                child: region.isTimed
+                    ? const Align(
+                        alignment: Alignment.topRight,
+                        child: Padding(
+                          padding: EdgeInsets.all(2),
+                          child: Icon(
+                            Icons.schedule,
+                            size: 12,
+                            color: Colors.white,
+                          ),
                         ),
-                      ),
-                    )
-                  : null,
+                      )
+                    : null,
+              ),
             ),
           ),
         ),

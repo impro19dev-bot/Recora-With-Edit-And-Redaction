@@ -125,7 +125,7 @@ abstract final class PrivacyShareGuard {
                 const Padding(
                   padding: EdgeInsets.only(top: 8),
                   child: Text(
-                    'Tip: Share your protected export from Hide Info for best protection.',
+                    'Tip: Share your protected export from Cover Info for best protection.',
                     style: TextStyle(
                       fontSize: 13,
                       color: AppColors.privacyTealDark,

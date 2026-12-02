@@ -67,7 +67,7 @@ class _GlobalRecordingIndicatorState extends State<GlobalRecordingIndicator>
   String _label(RecordingStatusController status) {
     if (status.statusLabel.isNotEmpty) return status.statusLabel;
     if (status.appOnlyRecording) return 'Recording in-app…';
-    if (status.broadcastActive) return 'Broadcast recording…';
+    if (status.broadcastActive) return 'Capturing clip…';
     return 'Recording…';
   }
 

@@ -3,7 +3,7 @@ import Foundation
 
 /// App Group keys shared with the main app (Runner reads the same strings).
 enum BroadcastAudioDebugKeys {
-  static let appGroupId = "group.com.azrecorder.screenrecorder.sharedPreferences"
+  static let appGroupId = "group.com.screenrecorder.protect.shared"
   static let audioMode = "replaykit_broadcast_audio_mode"
   static let receivedAudioApp = "replaykit_debug_received_audio_app"
   static let receivedAudioMic = "replaykit_debug_received_audio_mic"
@@ -59,12 +59,15 @@ final class BroadcastAudioDebugReporter {
     audioTrackConfigured = false
     sessionStarted = false
     videoFrameCount = 0
-    persistSnapshot(
-      writerStatus: "not_started",
-      writerError: "",
-      mp4HasAudioTrack: false,
-      mp4Path: ""
-    )
+    // Lightweight wipe so the main app does not read stale mid-session counters.
+    // Full snapshot is written once in finalizeReport.
+    guard let defaults else { return }
+    defaults.set(mode.rawValue, forKey: BroadcastAudioDebugKeys.audioMode)
+    defaults.set(0, forKey: BroadcastAudioDebugKeys.videoFrameCount)
+    defaults.set("not_started", forKey: BroadcastAudioDebugKeys.writerFinalStatus)
+    defaults.set("", forKey: BroadcastAudioDebugKeys.writerError)
+    defaults.set(false, forKey: BroadcastAudioDebugKeys.mp4HasAudioTrack)
+    defaults.set("", forKey: BroadcastAudioDebugKeys.lastMp4Path)
   }
 
   func readModeFromAppGroup() -> BroadcastAudioMode {
@@ -75,56 +78,39 @@ final class BroadcastAudioDebugReporter {
     return mode
   }
 
+  /// In-memory only — never touch UserDefaults on the sample path.
   func recordVideoFrame() {
     videoFrameCount += 1
-    defaults?.set(videoFrameCount, forKey: BroadcastAudioDebugKeys.videoFrameCount)
-    defaults?.synchronize()
   }
 
   func recordAppAudioBufferReceived() {
     receivedAudioApp = true
     audioAppBufferCount += 1
-    defaults?.set(true, forKey: BroadcastAudioDebugKeys.receivedAudioApp)
-    defaults?.set(audioAppBufferCount, forKey: BroadcastAudioDebugKeys.audioAppBufferCount)
-    defaults?.synchronize()
   }
 
   func recordMicAudioBufferReceived() {
     receivedAudioMic = true
     audioMicBufferCount += 1
-    defaults?.set(true, forKey: BroadcastAudioDebugKeys.receivedAudioMic)
-    defaults?.set(audioMicBufferCount, forKey: BroadcastAudioDebugKeys.audioMicBufferCount)
-    defaults?.synchronize()
   }
 
   func recordAudioTrackConfigured() {
     audioTrackConfigured = true
-    defaults?.set(true, forKey: BroadcastAudioDebugKeys.audioTrackConfigured)
-    defaults?.synchronize()
   }
 
   func recordSessionStarted() {
     sessionStarted = true
-    defaults?.set(true, forKey: BroadcastAudioDebugKeys.sessionStarted)
-    defaults?.synchronize()
   }
 
   func recordAudioAppendSuccess() {
     audioAppendSuccessCount += 1
-    defaults?.set(audioAppendSuccessCount, forKey: BroadcastAudioDebugKeys.audioAppendSuccessCount)
-    defaults?.synchronize()
   }
 
   func recordAudioAppendFailed() {
     audioAppendFailedCount += 1
-    defaults?.set(audioAppendFailedCount, forKey: BroadcastAudioDebugKeys.audioAppendFailedCount)
-    defaults?.synchronize()
   }
 
   func recordAudioAppendNotReady() {
     audioAppendNotReadyCount += 1
-    defaults?.set(audioAppendNotReadyCount, forKey: BroadcastAudioDebugKeys.audioAppendNotReadyCount)
-    defaults?.synchronize()
   }
 
   func finalizeReport(writer: AVAssetWriter?, outputURL: URL?) {

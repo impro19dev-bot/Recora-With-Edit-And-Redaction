@@ -30,7 +30,7 @@ class VideoLibraryService {
     final q = query.trim().toLowerCase();
     if (q.isEmpty) return videos;
     return videos.where((v) {
-      final title = (v.title ?? 'screen recording').toLowerCase();
+      final title = (v.title ?? 'clip').toLowerCase();
       return title.contains(q);
     }).toList();
   }

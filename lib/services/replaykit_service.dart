@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 
 import '../models/broadcast_audio_debug_report.dart';
+import '../models/recording_preset.dart';
+import '../models/recording_quality_report.dart';
 
 class BroadcastInfo {
   const BroadcastInfo({
@@ -155,6 +157,63 @@ class ReplayKitService {
     if (!Platform.isIOS) return;
     try {
       await _channel.invokeMethod('setBroadcastAudioMode', {'mode': mode.value});
+    } on MissingPluginException {
+      // No-op fallback.
+    }
+  }
+
+  /// Writes encode settings to the App Group before the broadcast starts.
+  Future<void> setBroadcastQualityPreset(
+    RecordingPreset preset, {
+    bool? preferHEVC,
+  }) async {
+    if (!Platform.isIOS) return;
+    try {
+      await _channel.invokeMethod('setBroadcastQualityPreset', {
+        'preset': preset.id,
+        'preferHEVC': ?preferHEVC,
+      });
+    } on MissingPluginException {
+      // No-op fallback.
+    }
+  }
+
+  Future<RecordingQualityReport> getBroadcastQualityReport() async {
+    if (!Platform.isIOS) {
+      return const RecordingQualityReport();
+    }
+    try {
+      final raw = await _channel.invokeMethod<Object?>('getBroadcastQualityReport');
+      if (raw is Map) {
+        return RecordingQualityReport.fromMap(Map<Object?, Object?>.from(raw));
+      }
+    } on MissingPluginException {
+      // Fall through.
+    } on PlatformException {
+      // Fall through.
+    }
+    return const RecordingQualityReport();
+  }
+
+  Future<bool> isHEVCEncodeAvailable() async {
+    if (!Platform.isIOS) return false;
+    try {
+      final value = await _channel.invokeMethod<bool>('isHEVCEncodeAvailable');
+      return value ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  /// Applies to in-app `RPScreenRecorder` only (not Apple's broadcast sheet).
+  Future<void> setInAppMicrophoneEnabled(bool enabled) async {
+    if (!Platform.isIOS) return;
+    try {
+      await _channel.invokeMethod('setInAppMicrophoneEnabled', {
+        'enabled': enabled,
+      });
     } on MissingPluginException {
       // No-op fallback.
     }

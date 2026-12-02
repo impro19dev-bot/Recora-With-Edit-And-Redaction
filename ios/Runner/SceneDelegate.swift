@@ -6,7 +6,7 @@ import Photos
 class SceneDelegate: FlutterSceneDelegate {
   private let replayKitChannelName = "azrecorder/replaykit"
   private let replayKitExtensionBundleIdKey = "ReplayKitBroadcastExtensionBundleId"
-  private let appGroupId = "group.com.azrecorder.screenrecorder.sharedPreferences"
+  private let appGroupId = "group.com.screenrecorder.protect.shared"
   private let broadcastStatusKey = "replaykit_broadcast_status"
   private let lastSavedPathKey = "replaykit_last_saved_path"
   private let shouldRefreshVideosKey = "replaykit_should_refresh_videos"
@@ -15,6 +15,7 @@ class SceneDelegate: FlutterSceneDelegate {
   private var replayKitChannel: FlutterMethodChannel?
   private var photosChannel: FlutterMethodChannel?
   private var inAppRecordingActive = false
+  private var inAppMicrophoneEnabled = true
   private var isImportingBroadcastVideo = false
 
   override func scene(
@@ -103,6 +104,42 @@ class SceneDelegate: FlutterSceneDelegate {
             )
           )
         }
+      case "setBroadcastQualityPreset":
+        if let args = call.arguments as? [String: Any],
+           let preset = args["preset"] as? String {
+          let preferHEVC = args["preferHEVC"] as? Bool
+          BroadcastQualityReader.setQualityPreset(preset, preferHEVC: preferHEVC)
+          result(true)
+        } else {
+          result(
+            FlutterError(
+              code: "BAD_ARGS",
+              message: "Missing preset argument (high | standard | efficient)",
+              details: nil
+            )
+          )
+        }
+      case "getBroadcastQualityReport":
+        result(BroadcastQualityReader.qualityReportDictionary())
+      case "isHEVCEncodeAvailable":
+        result(BroadcastQualityReader.isHEVCEncodeLikelyAvailable())
+      case "setInAppMicrophoneEnabled":
+        if let args = call.arguments as? [String: Any],
+           let enabled = args["enabled"] as? Bool {
+          self.inAppMicrophoneEnabled = enabled
+          if !self.inAppRecordingActive {
+            RPScreenRecorder.shared().isMicrophoneEnabled = enabled
+          }
+          result(true)
+        } else {
+          result(
+            FlutterError(
+              code: "BAD_ARGS",
+              message: "Missing enabled argument",
+              details: nil
+            )
+          )
+        }
       case "getBroadcastAudioDebugReport":
         let path = (call.arguments as? [String: Any])?["mp4Path"] as? String
         result(BroadcastAudioDebugReader.reportDictionary(revalidateMp4AtPath: path))
@@ -174,7 +211,7 @@ class SceneDelegate: FlutterSceneDelegate {
     result(
       FlutterError(
         code: "SIMULATOR",
-        message: "Screen recording is not supported on the iOS Simulator. Use a physical iPhone.",
+        message: "Clip capture is not supported on the iOS Simulator. Use a physical iPhone.",
         details: nil
       )
     )
@@ -204,7 +241,7 @@ class SceneDelegate: FlutterSceneDelegate {
       return
     }
 
-    recorder.isMicrophoneEnabled = true
+    recorder.isMicrophoneEnabled = inAppMicrophoneEnabled
     recorder.startRecording { [weak self] error in
       DispatchQueue.main.async {
         guard let self else { return }
@@ -312,8 +349,10 @@ class SceneDelegate: FlutterSceneDelegate {
       PHPhotoLibrary.shared().performChanges({
         PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: outputURL)
       }, completionHandler: { success, error in
-        try? FileManager.default.removeItem(at: outputURL)
+        // Only remove after a successful Photos write so App Group
+        // broadcast files remain importable if the save fails.
         if success {
+          try? FileManager.default.removeItem(at: outputURL)
           completion(nil)
         } else {
           completion(error)
@@ -476,6 +515,8 @@ class SceneDelegate: FlutterSceneDelegate {
     }
 
     isImportingBroadcastVideo = true
+    // Capture audio debug while the App Group file still exists.
+    _ = BroadcastAudioDebugReader.reportDictionary(revalidateMp4AtPath: fileURL.path)
     saveVideoToPhotos(outputURL: fileURL) { error in
       if let error {
         sharedDefaults.set("error", forKey: self.broadcastStatusKey)
@@ -486,12 +527,12 @@ class SceneDelegate: FlutterSceneDelegate {
         return
       }
 
+      // saveVideoToPhotos removes the file on success; keep a defensive cleanup.
       try? FileManager.default.removeItem(at: fileURL)
       sharedDefaults.set("saved", forKey: self.broadcastStatusKey)
       sharedDefaults.removeObject(forKey: self.lastErrorKey)
       sharedDefaults.set(true, forKey: self.shouldRefreshVideosKey)
       sharedDefaults.synchronize()
-      _ = BroadcastAudioDebugReader.reportDictionary(revalidateMp4AtPath: fileURL.path)
       self.isImportingBroadcastVideo = false
       completion?(true)
     }

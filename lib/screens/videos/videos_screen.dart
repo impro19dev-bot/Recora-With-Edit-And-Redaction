@@ -14,6 +14,10 @@ import '../../theme/context_extensions.dart';
 import '../../widgets/privacy_status_badge.dart';
 import '../../widgets/vault_screen_header.dart';
 import '../privacy/privacy_studio_screen.dart';
+import '../studio/video_annotate_studio_screen.dart';
+import '../studio/video_merge_studio_screen.dart';
+import '../studio/video_studio_screen.dart';
+import '../studio/video_zoom_studio_screen.dart';
 import 'video_player_screen.dart';
 
 class VideosScreen extends StatefulWidget {
@@ -105,33 +109,37 @@ class VideosScreenState extends State<VideosScreen> {
 
   Future<void> _openSearch() async {
     final controller = TextEditingController(text: _searchQuery);
-    final result = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Search recordings'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: const InputDecoration(
-            hintText: 'Search by title...',
-            prefixIcon: Icon(Icons.search),
+    try {
+      final result = await showDialog<String>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Search recordings'),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            decoration: const InputDecoration(
+              hintText: 'Search by title...',
+              prefixIcon: Icon(Icons.search),
+            ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, ''),
+              child: const Text('Clear'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, controller.text),
+              child: const Text('Search'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, ''),
-            child: const Text('Clear'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, controller.text),
-            child: const Text('Search'),
-          ),
-        ],
-      ),
-    );
-    if (result == null) return;
-    _searchQuery = result;
-    _applyLocalFilters();
+      );
+      if (result == null) return;
+      _searchQuery = result;
+      _applyLocalFilters();
+    } finally {
+      controller.dispose();
+    }
   }
 
   Future<void> _openSort() async {
@@ -178,6 +186,45 @@ class VideosScreenState extends State<VideosScreen> {
       ),
     );
     await _loadVideos();
+  }
+
+  Future<void> _openVideoStudio(AssetEntity video) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => VideoStudioScreen(video: video),
+      ),
+    );
+    await _loadVideos(requestPermission: false);
+  }
+
+  Future<void> _openMergeStudio({AssetEntity? seed}) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => VideoMergeStudioScreen(
+          libraryVideos: _allVideos.isNotEmpty ? _allVideos : _videos,
+          initialSelection: seed == null ? const [] : [seed],
+        ),
+      ),
+    );
+    await _loadVideos(requestPermission: false);
+  }
+
+  Future<void> _openAnnotateStudio(AssetEntity video) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => VideoAnnotateStudioScreen(video: video),
+      ),
+    );
+    await _loadVideos(requestPermission: false);
+  }
+
+  Future<void> _openZoomStudio(AssetEntity video) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => VideoZoomStudioScreen(video: video),
+      ),
+    );
+    await _loadVideos(requestPermission: false);
   }
 
   Future<void> _openVideo(AssetEntity video) async {
@@ -278,11 +325,27 @@ class VideosScreenState extends State<VideosScreen> {
     return Column(
       children: [
         VaultScreenHeader(
-          title: 'Library',
+          title: 'Clips',
           subtitle: _videos.isEmpty
-              ? 'Import or capture clips, then hide sensitive info'
-              : '${_videos.length} clip${_videos.length == 1 ? '' : 's'} · review before sharing',
+              ? 'Your recordings · Edit · Annotate · Zoom · Privacy'
+              : '${_videos.length} clip${_videos.length == 1 ? '' : 's'} · Tap for Studio & Privacy',
           trailing: [
+            VaultIconAction(
+              icon: Icons.merge_type_rounded,
+              tooltip: 'Merge clips',
+              onPressed: () {
+                if (_videos.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Record or import clips before merging.'),
+                    ),
+                  );
+                  return;
+                }
+                _openMergeStudio();
+              },
+            ),
+            const SizedBox(width: 6),
             VaultIconAction(
               icon: Icons.search,
               tooltip: 'Search',
@@ -364,62 +427,113 @@ class VideosScreenState extends State<VideosScreen> {
     final palette = context.palette;
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: const Icon(Icons.play_circle_outline),
-                title: Text(video.title ?? 'Recording'),
-                subtitle: PrivacyStatusBadge(state: state),
+      builder: (context) {
+        final maxHeight = MediaQuery.sizeOf(context).height * 0.85;
+        return SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: maxHeight),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.play_circle_outline),
+                    title: Text(video.title ?? 'Recording'),
+                    subtitle: PrivacyStatusBadge(state: state),
+                  ),
+                  ListTile(
+                    leading: Icon(Icons.cut_rounded, color: palette.accent),
+                    title: const Text('Edit in Studio'),
+                    subtitle: const Text('Trim · aspect · export'),
+                    onTap: () {
+                      Navigator.pop(context);
+                      _openVideoStudio(video);
+                    },
+                  ),
+                  ListTile(
+                    leading:
+                        Icon(Icons.text_fields_rounded, color: palette.accent),
+                    title: const Text('Annotate'),
+                    subtitle: const Text('Text · shapes · timed overlays'),
+                    onTap: () {
+                      Navigator.pop(context);
+                      _openAnnotateStudio(video);
+                    },
+                  ),
+                  ListTile(
+                    leading:
+                        Icon(Icons.zoom_in_map_rounded, color: palette.accent),
+                    title: const Text('Guided Zoom'),
+                    subtitle: const Text('Keyframe zoom · smooth motion'),
+                    onTap: () {
+                      Navigator.pop(context);
+                      _openZoomStudio(video);
+                    },
+                  ),
+                  ListTile(
+                    leading:
+                        Icon(Icons.merge_type_rounded, color: palette.accent),
+                    title: const Text('Merge clips'),
+                    subtitle: const Text('Combine · reorder · export'),
+                    onTap: () {
+                      Navigator.pop(context);
+                      _openMergeStudio(seed: video);
+                    },
+                  ),
+                  ListTile(
+                    leading:
+                        Icon(Icons.shield_outlined, color: palette.accent),
+                    title: const Text('Cover info'),
+                    onTap: () {
+                      Navigator.pop(context);
+                      _openPrivacyStudio(video);
+                    },
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.play_arrow),
+                    title: const Text('Play'),
+                    onTap: () {
+                      Navigator.pop(context);
+                      _openVideo(video);
+                    },
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.ios_share),
+                    title: const Text('Share protected'),
+                    onTap: () {
+                      Navigator.pop(context);
+                      _shareVideo(video);
+                    },
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.photo_library_outlined),
+                    title: const Text('Open in Photos'),
+                    onTap: () {
+                      Navigator.pop(context);
+                      _openInPhotos(video);
+                    },
+                  ),
+                  ListTile(
+                    leading:
+                        Icon(Icons.delete_outline, color: Colors.red.shade700),
+                    title: Text(
+                      'Delete',
+                      style: TextStyle(color: Colors.red.shade700),
+                    ),
+                    onTap: () {
+                      Navigator.pop(context);
+                      _deleteVideoWithConfirmation(video);
+                    },
+                  ),
+                ],
               ),
-              ListTile(
-                leading: Icon(Icons.shield_outlined, color: palette.accent),
-                title: const Text('Hide info'),
-                onTap: () {
-                  Navigator.pop(context);
-                  _openPrivacyStudio(video);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.play_arrow),
-                title: const Text('Play'),
-                onTap: () {
-                  Navigator.pop(context);
-                  _openVideo(video);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.ios_share),
-                title: const Text('Share protected'),
-                onTap: () {
-                  Navigator.pop(context);
-                  _shareVideo(video);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.photo_library_outlined),
-                title: const Text('Open in Photos'),
-                onTap: () {
-                  Navigator.pop(context);
-                  _openInPhotos(video);
-                },
-              ),
-              ListTile(
-                leading: Icon(Icons.delete_outline, color: Colors.red.shade700),
-                title: Text('Delete', style: TextStyle(color: Colors.red.shade700)),
-                onTap: () {
-                  Navigator.pop(context);
-                  _deleteVideoWithConfirmation(video);
-                },
-              ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -440,42 +554,57 @@ class _ClipGridTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    return Material(
-      color: palette.card,
-      borderRadius: BorderRadius.circular(AppDesign.radiusMd),
+    return Container(
+      decoration: AppDesign.premiumCard(
+        background: palette.card,
+        border: palette.divider,
+        shadow: palette.cardShadow,
+      ),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: _VideoThumbnail(
-                video: video,
-                durationText: durationText,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _VideoThumbnail(
+                  video: video,
+                  durationText: durationText,
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    video.title ?? 'Recording',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                      color: palette.textPrimary,
+              Padding(
+                padding: const EdgeInsets.all(10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      video.title ?? 'Recording',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13,
+                        color: palette.textPrimary,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  PrivacyStatusBadge(state: privacyState, compact: true),
-                ],
+                    const SizedBox(height: 4),
+                    Text(
+                      durationText,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    PrivacyStatusBadge(state: privacyState, compact: true),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -538,7 +667,7 @@ class _PermissionDeniedView extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Allow Photos access to view your screen recordings.',
+            'Allow Photos access to view your clips.',
             textAlign: TextAlign.center,
             style: TextStyle(color: palette.textSecondary),
           ),
@@ -614,7 +743,7 @@ class _EmptyView extends StatelessWidget {
     final palette = context.palette;
     final title = hasSearchQuery
         ? 'No matching recordings'
-        : 'No screen recordings yet';
+        : 'No clips yet';
     final subtitle = hasSearchQuery
         ? 'Try a different search or clear the filter.'
         : 'Capture a clip or save one to Photos, then refresh. Hide sensitive info before sharing.';

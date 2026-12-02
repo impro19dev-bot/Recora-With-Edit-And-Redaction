@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../config/app_config.dart';
 import '../../theme/app_colors.dart';
 
 class OnboardingPageData {
@@ -22,45 +23,46 @@ class OnboardingPageData {
 
 const onboardingPages = [
   OnboardingPageData(
-    title: 'Hide info before you share',
+    title: 'Professional screen recording',
     description:
-        'SH Shield helps you find and cover sensitive details in screen clips — '
-        'emails, phone numbers, and personal UI — before anyone else sees them.',
+        '${AppConfig.appDisplayName} captures your iPhone screen with real '
+        'quality presets — High, Standard, and Efficient — applied in the '
+        'recording pipeline.',
     features: [
-      'On-device privacy scan',
-      'Blur sensitive spots',
-      'No account · No cloud upload',
+      'Reliable ReplayKit broadcast capture',
+      'Real bitrate & resolution profiles',
+      'Countdown before Apple’s recorder',
     ],
-    icon: Icons.visibility_off_outlined,
-    colors: [Color(0xFFFF8A65), Color(0xFFFF5722)],
+    icon: Icons.fiber_manual_record,
+    colors: [Color(0xFF8B4FD9), Color(0xFF350283)],
     accentColor: AppColors.primaryOrange,
   ),
   OnboardingPageData(
-    title: 'Protect with Shield Studio',
+    title: 'Video Studio after you record',
     description:
-        'Scan clips for emails and phone numbers, check your Privacy Score, '
-        'add blur regions, and export a safer copy — all on your device.',
+        'Trim, merge, annotate, guided zoom, and social export presets are '
+        'ready in Video Studio — then use optional privacy review before you share.',
     features: [
-      'Privacy Score',
-      'Tap findings to place blur',
-      'Safe export before sharing',
+      'Trim, merge, annotate & guided zoom',
+      'Social export aspect presets',
+      'Clip library & session summary',
     ],
-    icon: Icons.verified_user_outlined,
-    colors: [Color(0xFFFFAB91), Color(0xFFFF7043)],
+    icon: Icons.movie_filter_outlined,
+    colors: [Color(0xFFA78BFA), Color(0xFF6F1FBE)],
     accentColor: AppColors.primaryOrangeLight,
   ),
   OnboardingPageData(
-    title: 'Capture only when you need a clip',
+    title: 'Privacy when you need it',
     description:
-        'Recording is optional. Import any video from Photos to protect, '
-        'or capture a new clip and hide sensitive info before you share.',
+        'Scan for emails and phone numbers, cover sensitive spots, and export a '
+        'safer copy — powerful, but never mandatory to access your recordings.',
     features: [
-      'Protect clips from Photos',
-      'Optional screen capture',
-      'Share only when ready',
+      'Privacy Score & OCR scan',
+      'Cover regions & safe export',
+      'Share with an optional check',
     ],
-    icon: Icons.shield_outlined,
-    colors: [Color(0xFFFFB74D), Color(0xFFF57C00)],
+    icon: Icons.security_rounded,
+    colors: [Color(0xFFC4A8F0), Color(0xFF2E027B)],
     accentColor: AppColors.splashOrange,
   ),
 ];

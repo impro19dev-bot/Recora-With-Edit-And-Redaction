@@ -1,0 +1,1 @@
+2026-11-20T20:22:42.924253 portrait baked via ffmpeg

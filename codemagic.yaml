@@ -1,4 +1,4 @@
-# Codemagic iOS release for SH Shield.
+# Codemagic iOS release for Recora With Edit And Redaction.
 # Requires App Store Connect integration + 3 App Store profiles (app + 2 extensions).
 
 workflows:
@@ -12,10 +12,11 @@ workflows:
       ios_signing:
         # Named profiles only (do not mix with distribution_type + bundle_identifier).
         # Profiles must match:
-        #   com.azrecorder.screenrecording
-        #   com.azrecorder.screenrecording.BroadcastPlugun
-        #   com.azrecorder.screenrecording.BroadcastUploadExSetupUI
-        # App Group: group.com.azrecorder.screenrecorder.sharedPreferences
+        #   com.screenrecorder.protect
+        #   com.screenrecorder.protect.BroadcastExtension
+        #   com.screenrecorder.protect.BroadcastUploadExtensionSetupUI
+        # App Group: group.com.screenrecorder.protect.shared
+        
         provisioning_profiles:
           - provisioning_shrec
           - provisioning_shrec_broadcast_extension
@@ -34,9 +35,9 @@ workflows:
           if grep -q 'CODE_SIGN_STYLE = Automatic' ios/Runner.xcodeproj/project.pbxproj; then
             echo "ERROR: use-profiles did not switch targets to Manual signing."
             echo "Check Codemagic has App Store profiles for:"
-            echo "  com.azrecorder.screenrecording"
-            echo "  com.azrecorder.screenrecording.BroadcastPlugun"
-            echo "  com.azrecorder.screenrecording.BroadcastUploadExSetupUI"
+            echo "  com.screenrecorder.protect"
+            echo "  com.screenrecorder.protect.BroadcastExtension"
+            echo "  com.screenrecorder.protect.BroadcastUploadExtensionSetupUI"
             echo "Reference names must match provisioning_profiles in this yaml."
             exit 1
           fi

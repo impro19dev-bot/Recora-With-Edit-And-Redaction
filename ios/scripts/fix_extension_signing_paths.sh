@@ -19,143 +19,143 @@ text = path.read_text()
 
 replacements = [
     (
-        "com.azrecorder.screenrecording.com.azrecorder.screenrecording.BroadcastPlugun",
-        "com.azrecorder.screenrecording.BroadcastPlugun",
+        "com.screenrecorder.protect.com.screenrecorder.protect.BroadcastExtension",
+        "com.screenrecorder.protect.BroadcastExtension",
     ),
     (
-        "com.azrecorder.screenrecording.com.azrecorder.screenrecording.BroadcastUploadExSetupUI",
-        "com.azrecorder.screenrecording.BroadcastUploadExSetupUI",
+        "com.screenrecorder.protect.com.screenrecorder.protect.BroadcastUploadExtensionSetupUI",
+        "com.screenrecorder.protect.BroadcastUploadExtensionSetupUI",
     ),
     (
-        "com.azrecorder.screenrecording.com.azrecorder.screenrecording.BroadcastPlugunSetupUI",
-        "com.azrecorder.screenrecording.BroadcastUploadExSetupUI",
+        "com.screenrecorder.protect.com.screenrecorder.protect.BroadcastUploadExtensionSetupUI",
+        "com.screenrecorder.protect.BroadcastUploadExtensionSetupUI",
     ),
     (
-        "PRODUCT_BUNDLE_IDENTIFIER = com.azrecorder.screenrecording.BroadcastPlugunSetupUI;",
-        "PRODUCT_BUNDLE_IDENTIFIER = com.azrecorder.screenrecording.BroadcastUploadExSetupUI;",
+        "PRODUCT_BUNDLE_IDENTIFIER = com.screenrecorder.protect.BroadcastUploadExtensionSetupUI;",
+        "PRODUCT_BUNDLE_IDENTIFIER = com.screenrecorder.protect.BroadcastUploadExtensionSetupUI;",
     ),
     (
-        "com.azrecorder.screenrecording.BroadcastPlugun/com.azrecorder.screenrecording.BroadcastPlugunDebug.entitlements",
+        "com.screenrecorder.protect.BroadcastExtension/com.screenrecorder.protect.BroadcastExtensionDebug.entitlements",
         "BroadcastUploadExtension/BroadcastUploadExtensionDebug.entitlements",
     ),
     (
-        "com.azrecorder.screenrecording.BroadcastPlugun/com.azrecorder.screenrecording.BroadcastPlugun.entitlements",
+        "com.screenrecorder.protect.BroadcastExtension/com.screenrecorder.protect.BroadcastExtension.entitlements",
         "BroadcastUploadExtension/BroadcastUploadExtension.entitlements",
     ),
     (
-        "com.azrecorder.screenrecording.BroadcastPlugunSetupUI/com.azrecorder.screenrecording.BroadcastPlugunSetupUI.entitlements",
+        "com.screenrecorder.protect.BroadcastUploadExtensionSetupUI/com.screenrecorder.protect.BroadcastUploadExtensionSetupUI.entitlements",
         "BroadcastUploadExtensionSetupUI/BroadcastUploadExtensionSetupUI.entitlements",
     ),
     (
-        "com.azrecorder.screenrecording.BroadcastUploadExSetupUI/com.azrecorder.screenrecording.BroadcastUploadExSetupUI.entitlements",
+        "com.screenrecorder.protect.BroadcastUploadExtensionSetupUI/com.screenrecorder.protect.BroadcastUploadExtensionSetupUI.entitlements",
         "BroadcastUploadExtensionSetupUI/BroadcastUploadExtensionSetupUI.entitlements",
     ),
     (
-        "INFOPLIST_FILE = com.azrecorder.screenrecording.BroadcastPlugun/Info.plist",
+        "INFOPLIST_FILE = com.screenrecorder.protect.BroadcastExtension/Info.plist",
         "INFOPLIST_FILE = BroadcastUploadExtension/Info.plist",
     ),
     (
-        "INFOPLIST_FILE = com.azrecorder.screenrecording.BroadcastPlugunSetupUI/Info.plist",
+        "INFOPLIST_FILE = com.screenrecorder.protect.BroadcastUploadExtensionSetupUI/Info.plist",
         "INFOPLIST_FILE = BroadcastUploadExtensionSetupUI/Info.plist",
     ),
     (
-        "INFOPLIST_FILE = com.azrecorder.screenrecording.BroadcastUploadExSetupUI/Info.plist",
+        "INFOPLIST_FILE = com.screenrecorder.protect.BroadcastUploadExtensionSetupUI/Info.plist",
         "INFOPLIST_FILE = BroadcastUploadExtensionSetupUI/Info.plist",
     ),
     (
-        "path = com.azrecorder.screenrecording.BroadcastPlugun;",
+        "path = com.screenrecorder.protect.BroadcastExtension;",
         "path = BroadcastUploadExtension;",
     ),
     (
-        "path = com.azrecorder.screenrecording.BroadcastPlugunSetupUI;",
+        "path = com.screenrecorder.protect.BroadcastUploadExtensionSetupUI;",
         "path = BroadcastUploadExtensionSetupUI;",
     ),
     (
-        "path = com.azrecorder.screenrecording.BroadcastUploadExSetupUI;",
+        "path = com.screenrecorder.protect.BroadcastUploadExtensionSetupUI;",
         "path = BroadcastUploadExtensionSetupUI;",
     ),
     (
-        "path = com.azrecorder.screenrecording.BroadcastPlugun.appex",
+        "path = com.screenrecorder.protect.BroadcastExtension.appex",
         "path = BroadcastUploadExtension.appex",
     ),
     (
-        "path = com.azrecorder.screenrecording.BroadcastPlugunSetupUI.appex",
+        "path = com.screenrecorder.protect.BroadcastUploadExtensionSetupUI.appex",
         "path = BroadcastUploadExtensionSetupUI.appex",
     ),
     (
-        "path = com.azrecorder.screenrecording.BroadcastUploadExSetupUI.appex",
+        "path = com.screenrecorder.protect.BroadcastUploadExtensionSetupUI.appex",
         "path = BroadcastUploadExtensionSetupUI.appex",
     ),
     (
-        "name = com.azrecorder.screenrecording.BroadcastPlugun;",
+        "name = com.screenrecorder.protect.BroadcastExtension;",
         "name = BroadcastUploadExtension;",
     ),
     (
-        "productName = com.azrecorder.screenrecording.BroadcastPlugun;",
+        "productName = com.screenrecorder.protect.BroadcastExtension;",
         "productName = BroadcastUploadExtension;",
     ),
     (
-        "remoteInfo = com.azrecorder.screenrecording.BroadcastPlugun;",
+        "remoteInfo = com.screenrecorder.protect.BroadcastExtension;",
         "remoteInfo = BroadcastUploadExtension;",
     ),
     (
-        "name = com.azrecorder.screenrecording.BroadcastPlugunSetupUI;",
+        "name = com.screenrecorder.protect.BroadcastUploadExtensionSetupUI;",
         "name = BroadcastUploadExtensionSetupUI;",
     ),
     (
-        "name = com.azrecorder.screenrecording.BroadcastUploadExSetupUI;",
+        "name = com.screenrecorder.protect.BroadcastUploadExtensionSetupUI;",
         "name = BroadcastUploadExtensionSetupUI;",
     ),
     (
-        "productName = com.azrecorder.screenrecording.BroadcastPlugunSetupUI;",
+        "productName = com.screenrecorder.protect.BroadcastUploadExtensionSetupUI;",
         "productName = BroadcastUploadExtensionSetupUI;",
     ),
     (
-        "productName = com.azrecorder.screenrecording.BroadcastUploadExSetupUI;",
+        "productName = com.screenrecorder.protect.BroadcastUploadExtensionSetupUI;",
         "productName = BroadcastUploadExtensionSetupUI;",
     ),
     (
-        "remoteInfo = com.azrecorder.screenrecording.BroadcastPlugunSetupUI;",
+        "remoteInfo = com.screenrecorder.protect.BroadcastUploadExtensionSetupUI;",
         "remoteInfo = BroadcastUploadExtensionSetupUI;",
     ),
     (
-        "remoteInfo = com.azrecorder.screenrecording.BroadcastUploadExSetupUI;",
+        "remoteInfo = com.screenrecorder.protect.BroadcastUploadExtensionSetupUI;",
         "remoteInfo = BroadcastUploadExtensionSetupUI;",
     ),
     (
-        'PBXNativeTarget "com.azrecorder.screenrecording.BroadcastPlugun"',
+        'PBXNativeTarget "com.screenrecorder.protect.BroadcastExtension"',
         'PBXNativeTarget "BroadcastUploadExtension"',
     ),
     (
-        'PBXNativeTarget "com.azrecorder.screenrecording.BroadcastPlugunSetupUI"',
+        'PBXNativeTarget "com.screenrecorder.protect.BroadcastUploadExtensionSetupUI"',
         'PBXNativeTarget "BroadcastUploadExtensionSetupUI"',
     ),
     (
-        'PBXNativeTarget "com.azrecorder.screenrecording.BroadcastUploadExSetupUI"',
+        'PBXNativeTarget "com.screenrecorder.protect.BroadcastUploadExtensionSetupUI"',
         'PBXNativeTarget "BroadcastUploadExtensionSetupUI"',
     ),
     (
-        "/* com.azrecorder.screenrecording.BroadcastPlugun.appex",
+        "/* com.screenrecorder.protect.BroadcastExtension.appex",
         "/* BroadcastUploadExtension.appex",
     ),
     (
-        "/* com.azrecorder.screenrecording.BroadcastPlugunSetupUI.appex",
+        "/* com.screenrecorder.protect.BroadcastUploadExtensionSetupUI.appex",
         "/* BroadcastUploadExtensionSetupUI.appex",
     ),
     (
-        "/* com.azrecorder.screenrecording.BroadcastUploadExSetupUI.appex",
+        "/* com.screenrecorder.protect.BroadcastUploadExtensionSetupUI.appex",
         "/* BroadcastUploadExtensionSetupUI.appex",
     ),
     (
-        "/* com.azrecorder.screenrecording.BroadcastPlugun */",
+        "/* com.screenrecorder.protect.BroadcastExtension */",
         "/* BroadcastUploadExtension */",
     ),
     (
-        "/* com.azrecorder.screenrecording.BroadcastPlugunSetupUI */",
+        "/* com.screenrecorder.protect.BroadcastUploadExtensionSetupUI */",
         "/* BroadcastUploadExtensionSetupUI */",
     ),
     (
-        "/* com.azrecorder.screenrecording.BroadcastUploadExSetupUI */",
+        "/* com.screenrecorder.protect.BroadcastUploadExtensionSetupUI */",
         "/* BroadcastUploadExtensionSetupUI */",
     ),
 ]
@@ -169,7 +169,7 @@ PY
 
 INFO_PLIST="ios/Runner/Info.plist"
 if [[ -f "$INFO_PLIST" ]]; then
-  /usr/libexec/PlistBuddy -c "Set :ReplayKitBroadcastExtensionBundleId com.azrecorder.screenrecording.BroadcastPlugun" "$INFO_PLIST" 2>/dev/null \
-    || /usr/libexec/PlistBuddy -c "Add :ReplayKitBroadcastExtensionBundleId string com.azrecorder.screenrecording.BroadcastPlugun" "$INFO_PLIST"
+  /usr/libexec/PlistBuddy -c "Set :ReplayKitBroadcastExtensionBundleId com.screenrecorder.protect.BroadcastExtension" "$INFO_PLIST" 2>/dev/null \
+    || /usr/libexec/PlistBuddy -c "Add :ReplayKitBroadcastExtensionBundleId string com.screenrecorder.protect.BroadcastExtension" "$INFO_PLIST"
   echo "Set ReplayKitBroadcastExtensionBundleId in $INFO_PLIST"
 fi

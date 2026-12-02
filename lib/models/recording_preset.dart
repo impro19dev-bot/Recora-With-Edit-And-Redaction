@@ -1,35 +1,61 @@
 import 'package:flutter/material.dart';
 
+/// Real encode profiles applied in the ReplayKit Broadcast Extension.
 enum RecordingPreset {
-  support,
-  tutorial,
-  personal,
+  high,
   standard,
+  efficient,
 }
 
 extension RecordingPresetDetails on RecordingPreset {
+  String get id => name;
+
   String get label => switch (this) {
-        RecordingPreset.support => 'Support',
-        RecordingPreset.tutorial => 'Tutorial',
-        RecordingPreset.personal => 'Chats',
-        RecordingPreset.standard => 'General',
+        RecordingPreset.high => 'High',
+        RecordingPreset.standard => 'Standard',
+        RecordingPreset.efficient => 'Efficient',
       };
 
-  String get hint => switch (this) {
-        RecordingPreset.support =>
-          'Bug reports — hide emails and account info before sharing',
-        RecordingPreset.tutorial =>
-          'Guides — scan for notifications after capture',
-        RecordingPreset.personal =>
-          'Messages — blur names and numbers in Shield Studio',
+  String get subtitle => switch (this) {
+        RecordingPreset.high =>
+          'Best practical quality · HEVC when available · native resolution',
         RecordingPreset.standard =>
-          'Capture a clip, then hide sensitive info before sharing',
+          'Balanced quality & size · H.264 · native resolution',
+        RecordingPreset.efficient =>
+          'Smaller files · up to 1280px long edge · ~30 fps cap',
+      };
+
+  /// Target average bitrate written to the extension (bits/sec).
+  int get targetBitrate => switch (this) {
+        RecordingPreset.high => 10000000,
+        RecordingPreset.standard => 6000000,
+        RecordingPreset.efficient => 3500000,
+      };
+
+  /// Long-edge cap; null keeps screen-native size.
+  int? get maxLongEdge => switch (this) {
+        RecordingPreset.high || RecordingPreset.standard => null,
+        RecordingPreset.efficient => 1280,
+      };
+
+  bool get preferHEVC => this == RecordingPreset.high;
+
+  String get hint => switch (this) {
+        RecordingPreset.high => 'Saved with High quality settings.',
+        RecordingPreset.standard => 'Saved with Standard quality settings.',
+        RecordingPreset.efficient => 'Saved with Efficient quality settings.',
       };
 
   IconData get icon => switch (this) {
-        RecordingPreset.support => Icons.support_agent_outlined,
-        RecordingPreset.tutorial => Icons.school_outlined,
-        RecordingPreset.personal => Icons.lock_person_outlined,
-        RecordingPreset.standard => Icons.visibility_off_outlined,
+        RecordingPreset.high => Icons.high_quality_rounded,
+        RecordingPreset.standard => Icons.tune_rounded,
+        RecordingPreset.efficient => Icons.compress_rounded,
       };
+
+  static RecordingPreset fromId(String? id) {
+    return RecordingPreset.values.firstWhere(
+      (p) => p.id == id,
+      orElse: () => RecordingPreset.standard,
+    );
+  }
 }

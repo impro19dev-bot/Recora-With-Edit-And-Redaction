@@ -123,75 +123,94 @@ class PrivacyScreenState extends State<PrivacyScreen> {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final canPop = Navigator.of(context).canPop();
 
-    return RefreshIndicator(
-        onRefresh: _loadDashboard,
-        color: AppColors.privacyTeal,
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
+    return Scaffold(
+      backgroundColor: palette.background,
+      body: RefreshIndicator(
+      onRefresh: _loadDashboard,
+      color: AppColors.primaryOrange,
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
           SliverToBoxAdapter(
             child: VaultScreenHeader(
-              title: 'Protect',
-              subtitle: 'Hide emails, numbers, and personal UI before sharing',
+              title: 'Privacy Shield',
+              subtitle: 'OCR · covers · Privacy Score · safe export',
+              trailing: [
+                if (canPop)
+                  VaultIconAction(
+                    icon: Icons.close_rounded,
+                    tooltip: 'Close',
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+              ],
             ),
           ),
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
             sliver: SliverToBoxAdapter(
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [
-                      AppColors.privacyNavy,
-                      AppColors.privacySurface,
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(AppDesign.radiusLg),
+                decoration: AppDesign.accentBarCard(
+                  background: palette.card,
+                  accent: palette.accent,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Row(
+                    Row(
                       children: [
-                        Icon(
-                          Icons.visibility_off_outlined,
-                          color: AppColors.privacyTeal,
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: palette.accentSoft,
+                            borderRadius:
+                                BorderRadius.circular(AppDesign.radiusSm),
+                          ),
+                          child: Icon(
+                            Icons.security_rounded,
+                            color: palette.accent,
+                          ),
                         ),
-                        SizedBox(width: 10),
-                        Text(
-                          'On-device redaction',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            'On-device redaction',
+                            style: TextStyle(
+                              color: palette.textPrimary,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 16,
+                            ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 12),
                     Text(
-                      'Scan for sensitive text, blur what matters, and export a safer copy — all on your device. Capture is optional.',
+                      'Scan for sensitive text, cover what matters, and export a safer copy — all on your iPhone. Creating a new clip is optional.',
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.82),
+                        color: palette.textSecondary,
                         height: 1.4,
                       ),
                     ),
                     const SizedBox(height: 16),
                     Row(
                       children: [
-                        _StatTile(
-                          value: '$_needsReview',
-                          label: 'Need review',
-                          color: AppColors.primaryOrange,
+                        Expanded(
+                          child: _MetricBox(
+                            value: '$_needsReview',
+                            label: 'Need review',
+                            accent: true,
+                          ),
                         ),
-                        const SizedBox(width: 12),
-                        _StatTile(
-                          value: '$_protected',
-                          label: 'Protected',
-                          color: AppColors.splashOrange,
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _MetricBox(
+                            value: '$_protected',
+                            label: 'Protected',
+                          ),
                         ),
                       ],
                     ),
@@ -200,12 +219,8 @@ class PrivacyScreenState extends State<PrivacyScreen> {
                       width: double.infinity,
                       child: FilledButton.icon(
                         onPressed: _openProtectPicker,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.primaryOrange,
-                          foregroundColor: Colors.white,
-                        ),
                         icon: const Icon(Icons.photo_library_outlined),
-                        label: const Text('Protect a clip from Photos'),
+                        label: const Text('Choose a clip from Photos'),
                       ),
                     ),
                   ],
@@ -213,115 +228,154 @@ class PrivacyScreenState extends State<PrivacyScreen> {
               ),
             ),
           ),
-            if (_loading)
-              const SliverFillRemaining(
-                hasScrollBody: false,
-                child: Center(child: CircularProgressIndicator()),
-              )
-            else if (_recentClips.isEmpty)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.all(32),
-                  child: Text(
-                    'Import any video from Photos to hide sensitive info, or capture a new clip when you need one.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: palette.textSecondary),
-                  ),
-                ),
-              )
-            else ...[
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-                  child: Text(
-                    'Recent clips',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16,
-                      color: palette.textPrimary,
-                    ),
-                  ),
-                ),
-              ),
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                sliver: SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      final clip = _recentClips[index];
-                      final state = _states[clip.id] ??
-                          PrivacyVideoState.unreviewed(clip.id);
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: _RecentClipCard(
-                          title: clip.title ?? 'Clip',
-                          state: state,
-                          onProtect: () => _openStudio(clip),
-                        ),
-                      );
-                    },
-                    childCount: _recentClips.length,
-                  ),
-                ),
-              ),
-            ],
+          if (_loading)
+            const SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (_recentClips.isEmpty)
+            const _EmptyState()
+          else ...[
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                child: _QuickActionTile(
-                  title: 'Video Info',
-                  subtitle: 'Inspect resolution, duration, and format',
-                  icon: Icons.info_outline_rounded,
-                  onTap: _openVideoInfo,
+                padding: const EdgeInsets.fromLTRB(20, 22, 20, 10),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 4,
+                      height: 16,
+                      decoration: BoxDecoration(
+                        color: palette.accent,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Recent clips',
+                      style: AppDesign.sectionLabel(palette.textPrimary),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              sliver: SliverList(
+                delegate: SliverChildBuilderDelegate(
+                  (context, index) {
+                    final clip = _recentClips[index];
+                    final state = _states[clip.id] ??
+                        PrivacyVideoState.unreviewed(clip.id);
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: _RecentClipCard(
+                        title: clip.title ?? 'Clip',
+                        state: state,
+                        onProtect: () => _openStudio(clip),
+                      ),
+                    );
+                  },
+                  childCount: _recentClips.length,
                 ),
               ),
             ),
           ],
-        ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+              child: Material(
+                color: palette.elevated,
+                borderRadius: BorderRadius.circular(AppDesign.radiusMd),
+                child: ListTile(
+                  onTap: _openVideoInfo,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppDesign.radiusMd),
+                  ),
+                  leading: Icon(Icons.info_outline_rounded, color: palette.accent),
+                  title: Text(
+                    'Clip details',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: palette.textPrimary,
+                    ),
+                  ),
+                  subtitle: Text(
+                    'Inspect resolution, duration, and format',
+                    style: TextStyle(color: palette.textSecondary),
+                  ),
+                  trailing: Icon(Icons.chevron_right, color: palette.textSecondary),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      ),
     );
   }
 }
 
-class _StatTile extends StatelessWidget {
-  const _StatTile({
+class _EmptyState extends StatelessWidget {
+  const _EmptyState();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Text(
+          'Choose a video from Photos to cover sensitive info, or create a new clip when you need one.',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: palette.textSecondary),
+        ),
+      ),
+    );
+  }
+}
+
+class _MetricBox extends StatelessWidget {
+  const _MetricBox({
     required this.value,
     required this.label,
-    required this.color,
+    this.accent = false,
   });
 
   final String value;
   final String label;
-  final Color color;
+  final bool accent;
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              value,
-              style: TextStyle(
-                color: color,
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
+    final palette = context.palette;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: accent ? palette.accent : palette.elevated,
+        borderRadius: BorderRadius.circular(AppDesign.radiusSm),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            value,
+            style: TextStyle(
+              color: accent ? Colors.white : palette.textPrimary,
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
             ),
-            Text(
-              label,
-              style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.75),
-                fontSize: 12,
-              ),
+          ),
+          Text(
+            label,
+            style: TextStyle(
+              color: accent
+                  ? Colors.white.withValues(alpha: 0.9)
+                  : palette.textSecondary,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -343,11 +397,15 @@ class _RecentClipCard extends StatelessWidget {
     final palette = context.palette;
     return Material(
       color: palette.card,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(AppDesign.radiusMd),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onProtect,
-        child: Padding(
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border.all(color: palette.divider),
+            borderRadius: BorderRadius.circular(AppDesign.radiusMd),
+          ),
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
@@ -355,10 +413,10 @@ class _RecentClipCard extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: AppColors.privacyTeal.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
+                  color: palette.accentSoft,
+                  borderRadius: BorderRadius.circular(AppDesign.radiusSm),
                 ),
-                child: const Icon(Icons.blur_on, color: AppColors.privacyTeal),
+                child: Icon(Icons.blur_on, color: palette.accent),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -370,7 +428,7 @@ class _RecentClipCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                         color: palette.textPrimary,
                       ),
                     ),
@@ -379,41 +437,10 @@ class _RecentClipCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right),
+              Icon(Icons.chevron_right, color: palette.textSecondary),
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _QuickActionTile extends StatelessWidget {
-  const _QuickActionTile({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.onTap,
-  });
-
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    return Material(
-      color: palette.card,
-      borderRadius: BorderRadius.circular(14),
-      child: ListTile(
-        onTap: onTap,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        leading: Icon(icon, color: AppColors.privacyTeal),
-        title: Text(title, style: TextStyle(fontWeight: FontWeight.w600, color: palette.textPrimary)),
-        subtitle: Text(subtitle),
-        trailing: const Icon(Icons.chevron_right),
       ),
     );
   }

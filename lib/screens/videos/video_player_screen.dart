@@ -82,7 +82,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
         title: Text(
-          widget.video.title ?? 'Screen Recording',
+          widget.video.title ?? 'Clip',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -102,21 +102,26 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
                 ),
               ),
             )
-          : Column(
-              children: [
-                Expanded(
-                  child: Center(
-                    child: AspectRatio(
-                      aspectRatio: controller!.value.aspectRatio,
-                      child: VideoPlayer(controller),
+          : SafeArea(
+              top: false,
+              child: Column(
+                children: [
+                  Expanded(
+                    child: Center(
+                      child: AspectRatio(
+                        aspectRatio: controller!.value.aspectRatio == 0
+                            ? 16 / 9
+                            : controller.value.aspectRatio,
+                        child: VideoPlayer(controller),
+                      ),
                     ),
                   ),
-                ),
-                Container(
-                  color: Colors.black87,
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                  child: Column(
-                    children: [
+                  Container(
+                    color: Colors.black87,
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
                       VideoProgressIndicator(
                         controller,
                         allowScrubbing: true,
@@ -160,6 +165,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
                   ),
                 ),
               ],
+            ),
             ),
     );
   }

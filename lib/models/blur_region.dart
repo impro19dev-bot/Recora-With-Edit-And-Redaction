@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 /// Normalized rectangle (0–1) relative to the video frame.
+/// Optional [startTimeFraction]/[endTimeFraction] limit when the cover is active.
 class BlurRegion {
   const BlurRegion({
     required this.id,
@@ -8,6 +9,8 @@ class BlurRegion {
     required this.top,
     required this.width,
     required this.height,
+    this.startTimeFraction,
+    this.endTimeFraction,
   });
 
   final String id;
@@ -16,12 +19,32 @@ class BlurRegion {
   final double width;
   final double height;
 
+  /// Inclusive start of cover window (0–1). Null = entire video.
+  final double? startTimeFraction;
+
+  /// Exclusive/end of cover window (0–1). Null = entire video.
+  final double? endTimeFraction;
+
+  bool get isTimed =>
+      startTimeFraction != null &&
+      endTimeFraction != null &&
+      endTimeFraction! > startTimeFraction!;
+
+  bool isActiveAt(double timeFraction) {
+    if (!isTimed) return true;
+    return timeFraction >= startTimeFraction! &&
+        timeFraction <= endTimeFraction!;
+  }
+
   BlurRegion copyWith({
     String? id,
     double? left,
     double? top,
     double? width,
     double? height,
+    double? startTimeFraction,
+    double? endTimeFraction,
+    bool clearTiming = false,
   }) {
     return BlurRegion(
       id: id ?? this.id,
@@ -29,6 +52,10 @@ class BlurRegion {
       top: top ?? this.top,
       width: width ?? this.width,
       height: height ?? this.height,
+      startTimeFraction:
+          clearTiming ? null : (startTimeFraction ?? this.startTimeFraction),
+      endTimeFraction:
+          clearTiming ? null : (endTimeFraction ?? this.endTimeFraction),
     );
   }
 
@@ -38,6 +65,8 @@ class BlurRegion {
         'top': top,
         'width': width,
         'height': height,
+        if (startTimeFraction != null) 'startTimeFraction': startTimeFraction,
+        if (endTimeFraction != null) 'endTimeFraction': endTimeFraction,
       };
 
   factory BlurRegion.fromJson(Map<String, dynamic> json) {
@@ -47,6 +76,8 @@ class BlurRegion {
       top: (json['top'] as num).toDouble(),
       width: (json['width'] as num).toDouble(),
       height: (json['height'] as num).toDouble(),
+      startTimeFraction: (json['startTimeFraction'] as num?)?.toDouble(),
+      endTimeFraction: (json['endTimeFraction'] as num?)?.toDouble(),
     );
   }
 

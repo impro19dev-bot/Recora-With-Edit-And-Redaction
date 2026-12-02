@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>SH Shield saves your screen broadcast recordings to Photos.</string>
+	<string>Recora With Edit And Redaction saves your captured clips to Photos.</string>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionPointIdentifier</key>

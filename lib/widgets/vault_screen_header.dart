@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_design.dart';
 import '../theme/context_extensions.dart';
 
+/// Premium page header — dark band with purple accent underline.
 class VaultScreenHeader extends StatelessWidget {
   const VaultScreenHeader({
     super.key,
@@ -19,32 +20,67 @@ class VaultScreenHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final topInset = MediaQuery.paddingOf(context).top;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(20, topInset + 8, 12, 8),
-      child: Row(
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: palette.card,
+        border: Border(
+          bottom: BorderSide(color: palette.divider),
+        ),
+      ),
+      padding: EdgeInsets.fromLTRB(20, topInset + 14, 12, 16),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppDesign.displayTitle(palette.textPrimary),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.5,
+                        height: 1.15,
+                        color: palette.textPrimary,
+                      ),
+                    ),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        subtitle!,
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.35,
+                          fontWeight: FontWeight.w500,
+                          color: palette.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-                if (subtitle != null) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle!,
-                    style: AppDesign.subtitle(palette.textSecondary),
-                  ),
-                ],
-              ],
+              ),
+              ...trailing,
+            ],
+          ),
+          const SizedBox(height: 12),
+          Container(
+            height: 3,
+            width: 44,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(2),
+              gradient: LinearGradient(
+                colors: [palette.accent, palette.accent.withValues(alpha: 0.35)],
+              ),
             ),
           ),
-          ...trailing,
         ],
       ),
     );

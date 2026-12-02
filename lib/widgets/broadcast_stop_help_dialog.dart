@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../config/app_config.dart';
 import '../theme/app_colors.dart';
 import '../theme/context_extensions.dart';
 
@@ -31,7 +32,7 @@ Future<void> showBroadcastStopHelpDialog(BuildContext context) {
             ),
             const SizedBox(height: 16),
             Text(
-              'How to stop recording',
+              'How to stop capture',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 20,
@@ -41,7 +42,7 @@ Future<void> showBroadcastStopHelpDialog(BuildContext context) {
             ),
             const SizedBox(height: 8),
             Text(
-              'Full-screen broadcast is controlled by iOS. SH Shield cannot stop it from inside the app.',
+              'Apple’s broadcast capture is controlled by iOS. ${AppConfig.appDisplayName} cannot stop it from inside the app.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
@@ -60,9 +61,10 @@ Future<void> showBroadcastStopHelpDialog(BuildContext context) {
               text: 'Or open Control Center and tap Stop on Screen Broadcast.',
             ),
             const SizedBox(height: 10),
-            const _StopStep(
+            _StopStep(
               number: '3',
-              text: 'Reopen SH Shield so your recording can import and save to Photos.',
+              text:
+                  'Reopen ${AppConfig.appDisplayName} so your recording can import and save to Photos.',
             ),
             const SizedBox(height: 20),
             SizedBox(
@@ -125,7 +127,7 @@ class BroadcastActiveBanner extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Broadcast recording active',
+                      'Capture in progress',
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 15,
@@ -134,7 +136,7 @@ class BroadcastActiveBanner extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Tap here for how to stop and save your video',
+                      'Tap here for how to stop and save your clip',
                       style: TextStyle(
                         fontSize: 13,
                         color: palette.textSecondary.withValues(alpha: 0.95),

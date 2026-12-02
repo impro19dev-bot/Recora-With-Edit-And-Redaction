@@ -68,6 +68,13 @@ class _PrivacyStudioScreenState extends State<PrivacyStudioScreen> {
         return;
       }
 
+      File? restoredExport;
+      final exportPath = saved.lastSafeExportPath;
+      if (exportPath != null) {
+        final candidate = File(exportPath);
+        if (candidate.existsSync()) restoredExport = candidate;
+      }
+
       setState(() {
         _controller = controller;
         _regions = List<BlurRegion>.from(saved.blurRegions);
@@ -78,7 +85,20 @@ class _PrivacyStudioScreenState extends State<PrivacyStudioScreen> {
               )
             : null;
         _state = saved;
+        _lastSafeExport = restoredExport;
         _loading = false;
+      });
+      var lastMsBucket = -1;
+      var wasPlaying = controller.value.isPlaying;
+      controller.addListener(() {
+        if (!mounted) return;
+        final bucket = controller.value.position.inMilliseconds ~/ 100;
+        final playing = controller.value.isPlaying;
+        if (bucket != lastMsBucket || playing != wasPlaying) {
+          lastMsBucket = bucket;
+          wasPlaying = playing;
+          setState(() {});
+        }
       });
     } catch (e) {
       if (!mounted) return;
@@ -98,6 +118,8 @@ class _PrivacyStudioScreenState extends State<PrivacyStudioScreen> {
   Future<void> _persistState({
     PrivacyClipStatus? status,
     bool? hasSafeExport,
+    String? lastSafeExportPath,
+    bool clearSafeExportPath = false,
   }) async {
     final current = _state ?? PrivacyVideoState.unreviewed(widget.video.id);
     final next = current.copyWith(
@@ -106,6 +128,8 @@ class _PrivacyStudioScreenState extends State<PrivacyStudioScreen> {
       lastScanScore: _scanResult?.score,
       lastScanFindings: _scanResult?.findings ?? current.lastScanFindings,
       hasSafeExport: hasSafeExport ?? current.hasSafeExport,
+      lastSafeExportPath: lastSafeExportPath,
+      clearSafeExportPath: clearSafeExportPath,
     );
     await _storage.save(next);
     if (mounted) setState(() => _state = next);
@@ -114,8 +138,9 @@ class _PrivacyStudioScreenState extends State<PrivacyStudioScreen> {
   void _addRegionAt(Offset normalized) {
     const defaultW = 0.35;
     const defaultH = 0.12;
-    var left = (normalized.dx - defaultW / 2).clamp(0.0, 1.0 - defaultW);
-    var top = (normalized.dy - defaultH / 2).clamp(0.0, 1.0 - defaultH);
+    final left = (normalized.dx - defaultW / 2).clamp(0.0, 1.0 - defaultW);
+    final top = (normalized.dy - defaultH / 2).clamp(0.0, 1.0 - defaultH);
+    // Manual tap covers the full clip by default.
     _insertRegion(left: left, top: top, width: defaultW, height: defaultH);
   }
 
@@ -124,6 +149,8 @@ class _PrivacyStudioScreenState extends State<PrivacyStudioScreen> {
     required double top,
     required double width,
     required double height,
+    double? startTimeFraction,
+    double? endTimeFraction,
   }) {
     final id = const Uuid().v4();
     setState(() {
@@ -135,6 +162,8 @@ class _PrivacyStudioScreenState extends State<PrivacyStudioScreen> {
           top: top,
           width: width,
           height: height,
+          startTimeFraction: startTimeFraction,
+          endTimeFraction: endTimeFraction,
         ),
       ];
       _selectedId = id;
@@ -144,8 +173,9 @@ class _PrivacyStudioScreenState extends State<PrivacyStudioScreen> {
 
   Future<void> _blurForFinding(PrivacyFinding finding) async {
     final controller = _controller;
+    var duration = Duration.zero;
     if (controller != null && controller.value.isInitialized) {
-      final duration = controller.value.duration;
+      duration = controller.value.duration;
       if (duration > Duration.zero) {
         final ms = (duration.inMilliseconds * finding.timeFraction)
             .round()
@@ -156,18 +186,82 @@ class _PrivacyStudioScreenState extends State<PrivacyStudioScreen> {
     }
     if (!mounted) return;
 
-    // Suggested band where on-screen text commonly sits (OCR has no boxes yet).
-    const width = 0.58;
-    const height = 0.13;
-    final left = ((1.0 - width) / 2).clamp(0.0, 1.0 - width);
-    final top = switch (finding.type) {
-      PrivacyFindingType.email => 0.16,
-      PrivacyFindingType.phone => 0.40,
-      PrivacyFindingType.other => 0.30,
-    };
+    late final double left;
+    late final double top;
+    late final double width;
+    late final double height;
+    if (finding.hasBox) {
+      left = finding.left!;
+      top = finding.top!;
+      width = finding.width!;
+      height = finding.height!;
+    } else {
+      // Fallback only when OCR geometry was unavailable.
+      width = 0.58;
+      height = 0.13;
+      left = ((1.0 - width) / 2).clamp(0.0, 1.0 - width);
+      top = switch (finding.type) {
+        PrivacyFindingType.email => 0.16,
+        PrivacyFindingType.phone => 0.40,
+        PrivacyFindingType.other => 0.30,
+      };
+    }
 
-    _insertRegion(left: left, top: top, width: width, height: height);
-    _showSnack('Blur placed — drag to cover “${finding.label}”.');
+    // Default to full-clip cover so text that stays on screen longer than the
+    // OCR sample window is not re-exposed. Timed covers are opt-in.
+    final useTimedOnly = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Apply cover'),
+        content: const Text(
+          'Cover the entire clip (recommended) so sensitive text cannot '
+          'reappear outside the detection moment.\n\n'
+          'Or limit the cover to ~3 seconds around this detection.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('This moment only'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Entire clip'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || useTimedOnly == null) return;
+
+    double? startFraction;
+    double? endFraction;
+    if (useTimedOnly && duration > Duration.zero) {
+      final total = duration.inMilliseconds.toDouble();
+      final centerMs = total * finding.timeFraction;
+      const windowMs = 1500.0;
+      var start = ((centerMs - windowMs) / total).clamp(0.0, 1.0);
+      var end = ((centerMs + windowMs) / total).clamp(0.0, 1.0);
+      if (end - start < 0.02) {
+        end = (start + 0.02).clamp(0.0, 1.0);
+      }
+      startFraction = start;
+      endFraction = end;
+    }
+
+    _insertRegion(
+      left: left,
+      top: top,
+      width: width,
+      height: height,
+      startTimeFraction: startFraction,
+      endTimeFraction: endFraction,
+    );
+    _showSnack(
+      useTimedOnly
+          ? 'Timed cover applied (~3s). Sensitive text may still appear outside this window.'
+          : finding.hasBox
+              ? 'Full-clip cover placed on detected text.'
+              : 'Full-clip cover placed — drag to refine “${finding.label}”.',
+    );
   }
 
   void _moveRegion(String id, Offset delta) {
@@ -220,15 +314,17 @@ class _PrivacyStudioScreenState extends State<PrivacyStudioScreen> {
     setState(() => _busy = true);
     try {
       final size = controller.value.size;
+      final durationSeconds = controller.value.duration.inMilliseconds / 1000.0;
       final exported = await _exporter.exportRedactedCopy(
         sourceFile: file,
         regions: _regions,
         videoWidth: size.width.round(),
         videoHeight: size.height.round(),
+        durationSeconds: durationSeconds,
       );
       if (!mounted) return;
       if (exported == null) {
-        _showSnack('Export failed. Try fewer or smaller blur regions.');
+        _showSnack('Export failed. Try fewer or smaller cover regions.');
         return;
       }
 
@@ -242,11 +338,12 @@ class _PrivacyStudioScreenState extends State<PrivacyStudioScreen> {
       await _persistState(
         status: PrivacyClipStatus.safeToShare,
         hasSafeExport: true,
+        lastSafeExportPath: exported.path,
       );
 
       _showSnack(
         saved
-            ? 'Safe copy saved to Photos.'
+            ? 'Safe copy saved to Photos (covers applied).'
             : 'Export created but could not save to Photos.',
       );
     } finally {
@@ -291,15 +388,20 @@ class _PrivacyStudioScreenState extends State<PrivacyStudioScreen> {
   void _showScanSheet(PrivacyScanResult result) {
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       showDragHandle: true,
       backgroundColor: AppColors.privacySurface,
       builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.75,
+          ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
               Row(
                 children: [
                   PrivacyScoreRing(score: result.score),
@@ -335,7 +437,7 @@ class _PrivacyStudioScreenState extends State<PrivacyStudioScreen> {
                 )
               else ...[
                 Text(
-                  'Tap a finding to place a blur and jump to that moment.',
+                  'Tap a finding to place an OCR-aligned cover (timed near that moment).',
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.7),
                     fontSize: 13,
@@ -369,7 +471,7 @@ class _PrivacyStudioScreenState extends State<PrivacyStudioScreen> {
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  '${f.typeLabel}: ${f.label}\n${f.timeLabel} · Tap to hide',
+                                  '${f.typeLabel}: ${f.label}\n${f.timeLabel}${f.hasBox ? ' · box ready' : ''} · Tap to cover',
                                   style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.9),
                                     height: 1.35,
@@ -401,6 +503,7 @@ class _PrivacyStudioScreenState extends State<PrivacyStudioScreen> {
                 ),
               ),
             ],
+            ),
           ),
         ),
       ),
@@ -414,7 +517,7 @@ class _PrivacyStudioScreenState extends State<PrivacyStudioScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.privacyNavy,
         foregroundColor: Colors.white,
-        title: const Text('Hide Info'),
+        title: const Text('Cover Info'),
         actions: [
           if (_state != null)
             Padding(
@@ -431,66 +534,78 @@ class _PrivacyStudioScreenState extends State<PrivacyStudioScreen> {
           ? Center(
               child: Text(_error!, style: const TextStyle(color: Colors.white70)),
             )
-          : Column(
-              children: [
-                Expanded(
-                  child: Center(
-                    child: AspectRatio(
-                      aspectRatio: _controller!.value.aspectRatio,
-                      child: Stack(
-                        fit: StackFit.expand,
+          : SafeArea(
+              top: false,
+              child: Column(
+                children: [
+                  Expanded(
+                    child: Center(
+                      child: AspectRatio(
+                        aspectRatio: _controller!.value.aspectRatio == 0
+                            ? 9 / 16
+                            : _controller!.value.aspectRatio,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            VideoPlayer(_controller!),
+                            BlurRegionOverlay(
+                              regions: _regions,
+                              selectedId: _selectedId,
+                              currentTimeFraction: () {
+                                final c = _controller!;
+                                final total = c.value.duration.inMilliseconds;
+                                if (total <= 0) return 0.0;
+                                return c.value.position.inMilliseconds / total;
+                              }(),
+                              onRegionTap: (id) =>
+                                  setState(() => _selectedId = id),
+                              onRegionDrag: _moveRegion,
+                              onBackgroundTap: _addRegionAt,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (_scanResult != null)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Row(
                         children: [
-                          VideoPlayer(_controller!),
-                          BlurRegionOverlay(
-                            regions: _regions,
-                            selectedId: _selectedId,
-                            onRegionTap: (id) => setState(() => _selectedId = id),
-                            onRegionDrag: _moveRegion,
-                            onBackgroundTap: _addRegionAt,
+                          PrivacyScoreRing(score: _scanResult!.score, size: 44),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              _scanResult!.scoreLabel,
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.85),
+                              ),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: _busy ? null : _runScan,
+                            child: const Text('Rescan'),
                           ),
                         ],
                       ),
                     ),
+                  _StudioToolbar(
+                    busy: _busy,
+                    hasSelection: _selectedId != null,
+                    regionCount: _regions.length,
+                    onScan: _runScan,
+                    onDelete: _deleteSelected,
+                    onExport: _exportSafeCopy,
+                    onShare: _shareSafeCopy,
+                    onPlayPause: () {
+                      final c = _controller!;
+                      c.value.isPlaying ? c.pause() : c.play();
+                      setState(() {});
+                    },
+                    isPlaying: _controller!.value.isPlaying,
                   ),
-                ),
-                if (_scanResult != null)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Row(
-                      children: [
-                        PrivacyScoreRing(score: _scanResult!.score, size: 44),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            _scanResult!.scoreLabel,
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.85),
-                            ),
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: _busy ? null : _runScan,
-                          child: const Text('Rescan'),
-                        ),
-                      ],
-                    ),
-                  ),
-                _StudioToolbar(
-                  busy: _busy,
-                  hasSelection: _selectedId != null,
-                  regionCount: _regions.length,
-                  onScan: _runScan,
-                  onDelete: _deleteSelected,
-                  onExport: _exportSafeCopy,
-                  onShare: _shareSafeCopy,
-                  onPlayPause: () {
-                    final c = _controller!;
-                    c.value.isPlaying ? c.pause() : c.play();
-                    setState(() {});
-                  },
-                  isPlaying: _controller!.value.isPlaying,
-                ),
-              ],
+                ],
+              ),
             ),
     );
   }
@@ -532,7 +647,7 @@ class _StudioToolbar extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Tap video to hide info · Drag blur · $regionCount region${regionCount == 1 ? '' : 's'}',
+            'OCR covers · Timed when from scan · $regionCount region${regionCount == 1 ? '' : 's'}',
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.7),
               fontSize: 13,
