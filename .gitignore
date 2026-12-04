@@ -31,7 +31,6 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
-packages/
 
 # Symbolication related
 app.*.symbols
