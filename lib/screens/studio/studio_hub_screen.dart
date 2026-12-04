@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:photo_manager/photo_manager.dart';
 
+import '../../services/ad_service.dart';
 import '../../services/photos_permission_service.dart';
 import '../../services/video_library_service.dart';
 import '../../theme/app_design.dart';
@@ -137,6 +138,8 @@ class StudioHubScreenState extends State<StudioHubScreen> {
   }
 
   Future<void> _openTrim() async {
+    await AdService.instance.rewarded('hub_trim_aspect');
+    if (!mounted) return;
     final clip = await _pickClip(purpose: 'trim');
     if (clip == null || !mounted) return;
     await Navigator.of(context).push(
@@ -146,6 +149,8 @@ class StudioHubScreenState extends State<StudioHubScreen> {
   }
 
   Future<void> _openAnnotate() async {
+    await AdService.instance.rewarded('hub_text_annotations');
+    if (!mounted) return;
     final clip = await _pickClip(purpose: 'annotate');
     if (clip == null || !mounted) return;
     await Navigator.of(context).push(
@@ -157,6 +162,8 @@ class StudioHubScreenState extends State<StudioHubScreen> {
   }
 
   Future<void> _openZoom() async {
+    await AdService.instance.rewarded('hub_guided_zoom');
+    if (!mounted) return;
     final clip = await _pickClip(purpose: 'zoom');
     if (clip == null || !mounted) return;
     await Navigator.of(context).push(
@@ -168,6 +175,8 @@ class StudioHubScreenState extends State<StudioHubScreen> {
   }
 
   Future<void> _openMerge() async {
+    await AdService.instance.rewarded('hub_merge_clips');
+    if (!mounted) return;
     final granted = await PhotosPermissionService.requestAccess();
     if (!granted || !mounted) return;
     await reload();
@@ -181,12 +190,16 @@ class StudioHubScreenState extends State<StudioHubScreen> {
   }
 
   Future<void> _openPrivacy() async {
+    await AdService.instance.rewarded('hub_privacy_shield');
+    if (!mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const PrivacyScreen()),
     );
   }
 
   Future<void> _openPrivacyPicker() async {
+    await AdService.instance.rewarded('hub_cover_a_clip');
+    if (!mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const ProtectClipPickerScreen(),

@@ -4,6 +4,7 @@ import 'package:photo_manager/photo_manager.dart';
 import '../models/privacy_scan_result.dart';
 import '../models/privacy_video_state.dart';
 import '../screens/privacy/privacy_studio_screen.dart';
+import '../services/ad_service.dart';
 import '../services/privacy_scan_service.dart';
 import '../services/privacy_storage_service.dart';
 import '../theme/app_colors.dart';
@@ -92,7 +93,9 @@ abstract final class PrivacyShareGuard {
                 ),
                 const SizedBox(height: 14),
                 if (scanResult.findings.isNotEmpty)
-                  ...scanResult.findings.take(4).map(
+                  ...scanResult.findings
+                      .take(4)
+                      .map(
                         (f) => Padding(
                           padding: const EdgeInsets.only(bottom: 6),
                           child: Text('• ${f.typeLabel}: ${f.label}'),
@@ -138,8 +141,11 @@ abstract final class PrivacyShareGuard {
         actions: [
           if (video != null)
             TextButton(
-              onPressed: () {
+              onPressed: () async {
                 Navigator.pop(dialogContext, false);
+                // Interstitial for "Protect"; fail-open, then continue.
+                await AdService.instance.interstitial('protect');
+                if (!context.mounted) return;
                 Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => PrivacyStudioScreen(video: video),

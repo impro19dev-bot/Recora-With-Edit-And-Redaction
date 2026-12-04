@@ -7,6 +7,7 @@ import 'package:photo_manager/photo_manager.dart';
 import '../../models/studio_export_options.dart';
 import '../../models/studio_media_ref.dart';
 import '../../models/studio_merge_clip.dart';
+import '../../services/ad_service.dart';
 import '../../services/studio_merge_filters.dart';
 import '../../services/video_studio_service.dart';
 import '../../theme/app_design.dart';
@@ -198,6 +199,10 @@ class _VideoMergeStudioScreenState extends State<VideoMergeStudioScreen> {
         ],
       ),
     );
+
+    // Interstitial only after a successful merge (cancel/failure returned
+    // above), once the user has seen the result. Fail-open.
+    await AdService.instance.interstitial('export_merged_clip');
   }
 
   void _snack(String message) {

@@ -2,11 +2,16 @@ import 'package:flutter/material.dart';
 
 import '../config/app_config.dart';
 import '../controllers/theme_controller.dart';
+import '../services/ad_service.dart';
 import '../services/theme_preference_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/context_extensions.dart';
 
-Future<void> showAppearanceSheet(BuildContext context) {
+Future<void> showAppearanceSheet(BuildContext context) async {
+  // Interstitial for "Appearance". Fail-open: returns instantly when no ad is
+  // ready, and the sheet always opens afterwards.
+  await AdService.instance.interstitial('appearance');
+  if (!context.mounted) return;
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,

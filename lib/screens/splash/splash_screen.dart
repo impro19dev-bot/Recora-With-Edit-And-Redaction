@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../config/app_config.dart';
+import '../../services/ad_service.dart';
 import '../../theme/app_colors.dart';
 import '../home/main_shell.dart';
 import '../onboarding/onboarding_screen.dart';
@@ -44,6 +45,14 @@ class _SplashScreenState extends State<SplashScreen>
     final onboardingComplete = prefs.getBool(_onboardingKey) ?? false;
 
     if (!mounted) return;
+
+    // App Open ad: cold start only, and never during first-run onboarding
+    // (which leads into permission prompts). Returns instantly if no ad is
+    // ready within a short window, so the app is never held up.
+    if (onboardingComplete) {
+      await AdService.instance.showOnLaunch();
+      if (!mounted) return;
+    }
 
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(

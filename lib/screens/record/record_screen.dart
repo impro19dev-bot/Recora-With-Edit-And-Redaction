@@ -9,6 +9,7 @@ import '../../config/build_features.dart';
 import '../../controllers/recording_status_controller.dart';
 import '../../models/broadcast_audio_debug_report.dart';
 import '../../models/recording_preset.dart';
+import '../../services/ad_service.dart';
 import '../../services/recording_preference_service.dart';
 import '../../services/recording_service.dart';
 import '../../services/replaykit_service.dart';
@@ -522,6 +523,11 @@ class _RecordScreenState extends State<RecordScreen> with WidgetsBindingObserver
     );
     if (confirmed != true || !mounted) return;
 
+    // Rewarded ad for "Record": runs before the countdown / Apple's broadcast
+    // picker, only on the START path (never when stopping). Fail-open.
+    await AdService.instance.rewarded('record_start');
+    if (!mounted) return;
+
     final countdownOk = await showRecordingCountdown(
       context,
       seconds: _countdownSeconds,
@@ -702,6 +708,10 @@ class _RecordScreenState extends State<RecordScreen> with WidgetsBindingObserver
       ),
     );
     if (confirmed != true || !mounted) return;
+
+    // Rewarded ad for "Record" (in-app start). Fail-open, start path only.
+    await AdService.instance.rewarded('record_start_in_app');
+    if (!mounted) return;
 
     final hasAccess = await _recordingService.requestMediaPermissions();
     if (!mounted) return;

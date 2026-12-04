@@ -34,6 +34,26 @@
 	<string>Recora does not use your camera. This description is required because media libraries used for screen recording and clip processing reference camera APIs on iOS.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<!-- AdMob App ID (required: the Google Mobile Ads SDK crashes at init without it).
+	     TODO(release): replace this Google SAMPLE id with your real AdMob App ID
+	     (format ca-app-pub-8351181326687621~XXXXXXXXXX, from AdMob > Apps > App settings). -->
+	<key>GADApplicationIdentifier</key>
+	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<key>SKAdNetworkItems</key>
+	<array>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>cstr6suwn9.skadnetwork</string>
+		</dict>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>su67r6k2v3.skadnetwork</string>
+		</dict>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>4dzt52r2t5.skadnetwork</string>
+		</dict>
+	</array>
 	<key>ReplayKitBroadcastExtensionBundleId</key>
 	<string>com.screenrecorder.protect.BroadcastExtension</string>
 	<key>LSApplicationQueriesSchemes</key>

@@ -9,6 +9,7 @@ import 'package:video_player/video_player.dart';
 import '../../models/blur_region.dart';
 import '../../models/privacy_scan_result.dart';
 import '../../models/privacy_video_state.dart';
+import '../../services/ad_service.dart';
 import '../../services/privacy_scan_service.dart';
 import '../../services/privacy_share_guard.dart';
 import '../../services/privacy_storage_service.dart';
@@ -352,6 +353,8 @@ class _PrivacyStudioScreenState extends State<PrivacyStudioScreen> {
   }
 
   Future<void> _shareSafeCopy() async {
+    await AdService.instance.rewarded('studio_share_protected');
+    if (!mounted) return;
     final safeFile = _lastSafeExport;
     if (safeFile != null && safeFile.existsSync()) {
       final shared = await VideoShareService.instance.shareFile(

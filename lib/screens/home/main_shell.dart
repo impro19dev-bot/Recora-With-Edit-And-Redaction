@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
+import '../../services/ad_service.dart';
 import '../../widgets/vault_bottom_nav.dart';
 import '../privacy/privacy_screen.dart';
 import '../record/record_screen.dart';
@@ -23,8 +26,13 @@ class MainShellState extends State<MainShell> {
 
   AppTab get currentTab => _currentTab;
 
+  /// Programmatic tab switch (QA harness). Never shows an ad.
   void selectTab(AppTab tab, {bool requestPhotosPermission = true}) =>
-      _selectTab(tab, requestPhotosPermission: requestPhotosPermission);
+      _selectTab(
+        tab,
+        requestPhotosPermission: requestPhotosPermission,
+        showAd: false,
+      );
 
   void _refreshAfterRecording() {
     _videosKey.currentState?.reloadVideos();
@@ -34,6 +42,7 @@ class MainShellState extends State<MainShell> {
   void _selectTab(
     AppTab tab, {
     bool requestPhotosPermission = true,
+    bool showAd = true,
   }) {
     if (tab == _currentTab) return;
     setState(() => _currentTab = tab);
@@ -45,9 +54,16 @@ class MainShellState extends State<MainShell> {
     if (tab == AppTab.studio) {
       _studioKey.currentState?.reload();
     }
+    // Interstitial for the Studio / Clips / Settings tabs (not Record). The
+    // tab switches first, so the ad can never delay or block navigation.
+    if (showAd && tab != AppTab.record) {
+      unawaited(AdService.instance.interstitial('tab_${tab.name}'));
+    }
   }
 
   Future<void> _openPrivacy() async {
+    await AdService.instance.rewarded('privacy_shield');
+    if (!mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const PrivacyScreen()),
     );

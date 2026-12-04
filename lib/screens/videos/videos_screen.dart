@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:photo_manager/photo_manager.dart';
 import '../../models/privacy_video_state.dart';
+import '../../services/ad_service.dart';
 import '../../services/photos_launcher_service.dart';
 import '../../services/privacy_share_guard.dart';
 import '../../services/privacy_storage_service.dart';
@@ -189,6 +190,8 @@ class VideosScreenState extends State<VideosScreen> {
   }
 
   Future<void> _openVideoStudio(AssetEntity video) async {
+    await AdService.instance.rewarded('clip_edit_in_studio');
+    if (!mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => VideoStudioScreen(video: video),
@@ -198,6 +201,8 @@ class VideosScreenState extends State<VideosScreen> {
   }
 
   Future<void> _openMergeStudio({AssetEntity? seed}) async {
+    await AdService.instance.rewarded('clip_merge_clips');
+    if (!mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => VideoMergeStudioScreen(
@@ -210,6 +215,8 @@ class VideosScreenState extends State<VideosScreen> {
   }
 
   Future<void> _openAnnotateStudio(AssetEntity video) async {
+    await AdService.instance.rewarded('clip_annotate');
+    if (!mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => VideoAnnotateStudioScreen(video: video),
@@ -219,6 +226,8 @@ class VideosScreenState extends State<VideosScreen> {
   }
 
   Future<void> _openZoomStudio(AssetEntity video) async {
+    await AdService.instance.rewarded('clip_guided_zoom');
+    if (!mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => VideoZoomStudioScreen(video: video),
@@ -237,6 +246,8 @@ class VideosScreenState extends State<VideosScreen> {
   }
 
   Future<void> _shareVideo(AssetEntity video) async {
+    await AdService.instance.rewarded('clip_share_protected');
+    if (!mounted) return;
     if (!await PrivacyShareGuard.confirmBeforeShare(context, video: video)) {
       return;
     }

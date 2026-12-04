@@ -7,6 +7,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../models/studio_export_options.dart';
 import '../../models/studio_media_ref.dart';
+import '../../services/ad_service.dart';
 import '../../services/video_studio_service.dart';
 import '../../theme/app_design.dart';
 import '../../theme/app_palette.dart';
@@ -204,6 +205,10 @@ class _VideoStudioScreenState extends State<VideoStudioScreen> {
         ],
       ),
     );
+
+    // Interstitial only after a successful export (cancel/failure returned
+    // above), once the user has seen the result. Fail-open.
+    await AdService.instance.interstitial('export_edited_clip');
   }
 
   void _snack(String message) {

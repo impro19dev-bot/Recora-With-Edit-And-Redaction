@@ -170,7 +170,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     color: palette.accent,
                     borderRadius: BorderRadius.circular(AppDesign.radiusSm),
                   ),
-                  child: const Icon(Icons.videocam_rounded, color: Colors.white),
+                  child: const Icon(
+                    Icons.videocam_rounded,
+                    color: Colors.white,
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(

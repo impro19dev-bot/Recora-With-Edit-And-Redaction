@@ -9,6 +9,7 @@ import 'package:video_player/video_player.dart';
 import '../../models/studio_annotation.dart';
 import '../../models/studio_export_options.dart';
 import '../../models/studio_media_ref.dart';
+import '../../services/ad_service.dart';
 import '../../services/studio_annotation_geometry.dart';
 import '../../services/video_studio_service.dart';
 import '../../theme/app_design.dart';
@@ -237,6 +238,10 @@ class _VideoAnnotateStudioScreenState extends State<VideoAnnotateStudioScreen> {
         ],
       ),
     );
+
+    // Interstitial only after a successful export (cancel/failure returned
+    // above), once the user has seen the result. Fail-open.
+    await AdService.instance.interstitial('export_annotated_clip');
   }
 
   void _snack(String message) {

@@ -36,6 +36,20 @@ target 'Runner' do
   end
 end
 
+# IronSourceSDK (pulled in by unity_levelplay_mediation) ships a static
+# xcframework. Under dynamic `use_frameworks!` it would be linked twice (into
+# the plugin's framework AND into Runner), and the plugin framework's copy lacks
+# the library's Objective-C categories, which crashes at init. Building only
+# this plugin as a static framework links IronSource into Runner exactly once.
+pre_install do |installer|
+  installer.pod_targets.each do |pod|
+    next unless pod.name == 'unity_levelplay_mediation'
+    def pod.build_type
+      Pod::BuildType.static_framework
+    end
+  end
+end
+
 post_install do |installer|
   installer.pods_project.targets.each do |target|
     flutter_additional_ios_build_settings(target)
@@ -43,5 +57,24 @@ post_install do |installer|
       # Xcode only supports iOS 15.0+ deployment targets; align every pod.
       config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.5'
     end
+  end
+
+  # IronSource's AdQuality add-on is a static library linked with
+  # `-lIronSourceAdQuality`. Nothing in the build graph makes Runner's link wait
+  # for its XCFramework copy step, so on a clean build the link can run first
+  # ("Library 'IronSourceAdQuality' not found"). Point the linker at the slice
+  # inside Pods/ directly so the link never depends on that copy.
+  xcframework = '${PODS_ROOT}/IronSourceAdQualitySDK/IronSourceAdQualitySDK.xcframework'
+  support = File.join(installer.sandbox.root.to_s, 'Target Support Files', 'Pods-Runner')
+  Dir.glob(File.join(support, 'Pods-Runner.*.xcconfig')).each do |path|
+    text = File.read(path)
+    next if text.include?('IronSourceAdQualitySDK.xcframework')
+    match = text.match(/^LIBRARY_SEARCH_PATHS = (.*)$/)
+    next unless match
+    base = match[1]
+    text << "\n" unless text.end_with?("\n")
+    text << "LIBRARY_SEARCH_PATHS[sdk=iphoneos*] = #{base} \"#{xcframework}/ios-arm64\"\n"
+    text << "LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*] = #{base} \"#{xcframework}/ios-arm64_x86_64-simulator\"\n"
+    File.write(path, text)
   end
 end
